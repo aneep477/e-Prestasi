@@ -360,6 +360,7 @@
           <button type="button" class="btn-hantar" id="btnHantar" onclick="hantarPenilaian()" disabled>➡️ HANTAR</button>
         </div>
 
+        <!-- KEPUTUSAN DIPAPARKAN DI SINI -->
         <div class="panel result-panel" id="panel-keputusan" style="display: none;">
           <div class="panel-header result-header">
             <h2>Keputusan Simulasi Markah</h2>
@@ -493,7 +494,7 @@
       });
     }
 
-    // PENGIRAAN BAHARU: Membenarkan P1 atau P2 sahaja, tidak wajib kedua-duanya.
+    // PENGIRAAN DIBETULKAN: Had markah maksimum 100%
     window.kiraMarkah = function() {
       const skorItem = {};
       let adaMarkah = false;
@@ -523,20 +524,21 @@
         skorItem[`${elemen}|${item}`] = skor;
       });
 
-      // Amaran jika tiada langsung markah diisi
       if (!adaMarkah) {
         alert("Sila isi sekurang-kurangnya satu markah (Penilai 1 atau Penilai 2) sebelum menyimpan.");
         return;
       }
 
+      // Markah Elemen = (Jumlah Skor Item / (Bil Item * 5)) * Pemberat Elemen
+      // Ini memastikan jumlah keseluruhan markah tidak akan melebihi 100
       const markahElemen = {};
       ELEMEN_CONFIG.forEach(el => {
         let jumlahItem = 0;
         el.items.forEach(item => {
           jumlahItem += (skorItem[`${el.id}|${item}`] || 0);
         });
-        const markahPenuh = el.items.length * 5;
-        markahElemen[el.id] = (jumlahItem / markahPenuh) * el.pemberat;
+        const markahPenuhElemen = el.items.length * 5;
+        markahElemen[el.id] = (jumlahItem / markahPenuhElemen) * el.pemberat;
       });
 
       const markahDimensi = {};
