@@ -68,15 +68,30 @@
     .radio-label input[type="radio"] { position: absolute; opacity: 0; cursor: pointer; }
     .radio-label.selected { background-color: #002060; border-color: #002060; color: #fff; }
 
-    /* Buttons */
-    .action-panel { padding: 20px; display: flex; gap: 10px; background-color: #f8f9fa; border-top: 1px solid #ddd; }
-    .btn-primary, .btn-outline, .btn-pilih { padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; border: 1px solid transparent; transition: background 0.2s; }
+    /* Catatan & Perakuan */
+    .catatan-box { margin-top: 20px; }
+    .catatan-box label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 5px; color: #002060; }
+    .catatan-box textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical; min-height: 100px; }
+    .catatan-info { display: flex; justify-content: space-between; font-size: 12px; color: #d9534f; margin-top: 5px; font-weight: bold; }
+    
+    .perakuan-box { margin-top: 20px; display: flex; align-items: flex-start; gap: 10px; }
+    .perakuan-box input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; }
+    .perakuan-box label { font-size: 13px; line-height: 1.4; cursor: pointer; }
+
+    /* Buttons (Disusun Selari) */
+    .action-panel { padding: 20px; display: flex; gap: 15px; background-color: #f8f9fa; border-top: 1px solid #ddd; flex-wrap: wrap; justify-content: center; }
+    .btn-primary, .btn-outline, .btn-pilih, .btn-cetak, .btn-hantar { padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; border: 1px solid transparent; transition: background 0.2s; display: inline-flex; align-items: center; gap: 8px; }
     .btn-primary { background-color: #002060; color: #fff; }
     .btn-primary:hover { background-color: #001540; }
     .btn-outline { background-color: #fff; color: #002060; border-color: #002060; }
     .btn-outline:hover { background-color: #f0f4f8; }
     .btn-pilih { padding: 6px 12px; background-color: #002060; color: #fff; font-size: 12px; }
     .btn-pilih:hover { background-color: #001540; }
+    .btn-cetak { background-color: #fff; color: #333; border-color: #ccc; }
+    .btn-cetak:hover { background-color: #f0f0f0; }
+    .btn-hantar { background-color: #28a745; color: #fff; }
+    .btn-hantar:hover { background-color: #218838; }
+    .btn-hantar:disabled { background-color: #999; cursor: not-allowed; }
 
     /* Results */
     .result-panel { margin-top: 20px; border: 2px solid #002060; }
@@ -92,6 +107,14 @@
     .note-box { background-color: #fffbe6; border-left: 4px solid #f1c40f; padding: 15px; font-size: 12px; color: #555; }
 
     .gov-footer { background-color: #333; color: #ccc; text-align: center; padding: 20px 0; font-size: 12px; margin-top: 40px; }
+    
+    /* Print Styles */
+    @media print {
+      body { background-color: #fff; }
+      .gov-topbar, .main-header, .action-panel, .btn-outline, .btn-primary, .btn-hantar, .btn-cetak, .btn-pilih, .info-action { display: none !important; }
+      .panel { border: none; box-shadow: none; }
+      .container { max-width: 100%; padding: 0; }
+    }
   </style>
 </head>
 <body>
@@ -118,6 +141,7 @@
 
   <main class="container">
     
+    <!-- Paparan Senarai Pensyarah -->
     <section id="section-senarai" class="panel">
       <div class="panel-header">
         <h2>Senarai Pensyarah Bawah Seliaan</h2>
@@ -139,15 +163,17 @@
               </tr>
             </thead>
             <tbody id="tbody-senarai">
-              <tr><td colspan="8" class="text-center">Memuatkan data...</td></tr>
+              <tr><td colspan="8" class="text-center">Memuatkan data dari pangkalan data...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
+    <!-- Borang Penilaian (Tersembunyi) -->
     <section id="borang-penilaian" style="display: none;">
       
+      <!-- Info Pensyarah -->
       <div class="panel info-panel">
         <div class="info-grid">
           <div><span>NAMA PENSYARAH</span><strong id="info-nama">-</strong></div>
@@ -160,12 +186,13 @@
 
       <form id="form-penilaian" onsubmit="event.preventDefault();">
         
-        <!-- D1 -->
+        <!-- D1 PROFESIONALISME -->
         <div class="panel">
           <div class="panel-header dimension-header">
             <h2>D1 PROFESIONALISME <span class="weight">(30%)</span></h2>
           </div>
           <div class="panel-body">
+            
             <div class="section-title">E1 NILAI PROFESIONAL <span class="weight">(6%)</span></div>
             <div class="table-wrapper">
               <table class="penilaian-table">
@@ -226,7 +253,7 @@
           </div>
         </div>
 
-        <!-- D2 -->
+        <!-- D2 PENGLIBATAN -->
         <div class="panel">
           <div class="panel-header dimension-header">
             <h2>D2 PENGLIBATAN <span class="weight">(10%)</span></h2>
@@ -251,7 +278,7 @@
           </div>
         </div>
 
-        <!-- D4 -->
+        <!-- D4 KEMAHIRAN -->
         <div class="panel">
           <div class="panel-header dimension-header">
             <h2>D4 KEMAHIRAN <span class="weight">(60%)</span></h2>
@@ -304,9 +331,33 @@
           </div>
         </div>
 
+        <!-- CATATAN & PERAKUAN -->
+        <div class="panel">
+          <div class="panel-body">
+            
+            <div class="catatan-box">
+              <label>CATATAN : HANYA 300 BILANGAN AKSARA DIBENARKAN</label>
+              <textarea id="txtCatatan" maxlength="300" placeholder="Masukkan catatan di sini (Pegawai yang komited dalam menjalankan tugas)..." oninput="updateCatatanInfo()"></textarea>
+              <div class="catatan-info">
+                <span id="warningCatatan" style="display:none;">Melebihi had aksara!</span>
+                <span id="countCatatan">0 / 300</span>
+              </div>
+            </div>
+
+            <div class="perakuan-box">
+              <input type="checkbox" id="chkPerakuan" onchange="checkPerakuan()">
+              <label for="chkPerakuan"><strong>PERAKUAN :</strong> Saya mengaku bertanggungjawab terhadap skor yang diberikan dan faham bahawa skor yang telah dihantar tidak akan dibuka semula.</label>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Butang Aksi & Keputusan -->
         <div class="panel action-panel">
-          <button type="button" class="btn-primary" onclick="kiraMarkah()">Kira & Simpan Markah</button>
-          <button type="button" class="btn-outline" onclick="resetBorang()">Set Semula</button>
+          <button type="button" class="btn-outline" onclick="kembaliKeSenarai()">← KEMBALI</button>
+          <button type="button" class="btn-primary" onclick="kiraMarkah()">💾 SIMPAN PENILAIAN</button>
+          <button type="button" class="btn-cetak" onclick="window.print()">🖨️ CETAK</button>
+          <button type="button" class="btn-hantar" id="btnHantar" onclick="hantarPenilaian()" disabled>➡️ HANTAR</button>
         </div>
 
         <div class="panel result-panel" id="panel-keputusan" style="display: none;">
@@ -342,7 +393,14 @@
   </footer>
 
   <script>
-    // Data lalai sekiranya gagal sambung ke Google Sheet
+    /* ============================================================
+       KONFIGURASI API GAS
+       ============================================================ */
+    const API_URL = "https://script.google.com/macros/s/AKfycbxBsMA4qzPXWTVaBP9KgMqn-Xb1AVOvkJdwGYRUFZhG4R1Rak1SVPZrfol59yEBdO4Q/exec";
+
+    /* ============================================================
+       DATA LALAI (FALLBACK JIKA API GAGAL)
+       ============================================================ */
     let SENARAI_PP1 = [
       { bil: 1, kp: "700720025503", nama: "ABDUL SATAR BIN HAMZAH", jawatan: "PENSYARAH/JURULATIH KO-KURIKULUM", gred: "DG12", agensi: "KMA4002" },
       { bil: 2, kp: "890510085516", nama: "AMIRAH BINTI SALIM", jawatan: "PENSYARAH AKADEMIK", gred: "DG10", agensi: "KMA4002" },
@@ -375,6 +433,11 @@
 
     let pegawaiTerpilih = null;
 
+    /* ============================================================
+       FUNGSI UI & VALIDASI
+       ============================================================ */
+    
+    // 1. Papar Senarai
     function paparSenarai() {
       const tbody = document.getElementById("tbody-senarai");
       tbody.innerHTML = "";
@@ -395,6 +458,7 @@
       });
     }
 
+    // 2. Pilih Pegawai
     window.pilihPegawai = function(index) {
       pegawaiTerpilih = SENARAI_PP1[index];
       
@@ -410,16 +474,19 @@
         janaButangRadio();
       }
       
-      document.getElementById("panel-keputusan").style.display = "none";
+      // Reset borang apabila tukar pegawai
+      resetBorangTanpaAlert(); 
       window.scrollTo(0, 0);
     };
 
+    // 3. Kembali
     window.kembaliKeSenarai = function() {
       document.getElementById("section-senarai").style.display = "block";
       document.getElementById("borang-penilaian").style.display = "none";
       window.scrollTo(0, 0);
     };
 
+    // 4. Jana Butang Radio
     function janaButangRadio() {
       document.querySelectorAll(".penilaian-table tr").forEach(tr => {
         const elP1 = tr.querySelector(".p1");
@@ -451,9 +518,13 @@
       });
     }
 
+    // 5. Kira Markah (Dengan Validasi)
     window.kiraMarkah = function() {
       const skorItem = {};
-      
+      let isLengkap = true;
+      let itemTakLengkap = [];
+
+      // Semak dan kumpul markah
       document.querySelectorAll(".penilaian-table tr").forEach(tr => {
         const elemen = tr.dataset.elemen;
         const item = tr.dataset.item;
@@ -462,12 +533,24 @@
         const p1El = tr.querySelector(`input[name="p1_${elemen}_${item}"]:checked`);
         const p2El = tr.querySelector(`input[name="p2_${elemen}_${item}"]:checked`);
         
+        if (!p1El || !p2El) {
+          isLengkap = false;
+          itemTakLengkap.push(item);
+        }
+
         const p1 = p1El ? parseInt(p1El.value) : 0;
         const p2 = p2El ? parseInt(p2El.value) : 0;
         
         skorItem[`${elemen}|${item}`] = (p1 + p2) / 2;
       });
 
+      // Jika ada item yang belum dinilai oleh Penilai 1 atau Penilai 2
+      if (!isLengkap) {
+        alert("Sila lengkapkan penilaian untuk Penilai 1 dan Penilai 2 bagi semua item sebelum menyimpan.\n\nItem belum lengkap: " + [...new Set(itemTakLengkap)].join(", "));
+        return; 
+      }
+
+      // Kira Markah Elemen
       const markahElemen = {};
       ELEMEN_CONFIG.forEach(el => {
         let jumlahItem = 0;
@@ -478,6 +561,7 @@
         markahElemen[el.id] = (jumlahItem / markahPenuh) * el.pemberat;
       });
 
+      // Kira Markah Dimensi
       const markahDimensi = {};
       Object.keys(DIMENSI_CONFIG).forEach(dim => {
         let jumlahDim = 0;
@@ -498,8 +582,8 @@
       document.getElementById("panel-keputusan").style.display = "block";
       document.getElementById("panel-keputusan").scrollIntoView({ behavior: 'smooth' });
 
-      // Hantar ke Google Apps Script
-      const dataHantar = {
+      // Simpan markah sementara dalam objek global (untuk Hantar)
+      window.tempMarkahDihantar = {
         nama: pegawaiTerpilih.nama,
         kp: pegawaiTerpilih.kp,
         jawatan: pegawaiTerpilih.jawatan,
@@ -508,49 +592,105 @@
         markahD2: markahDimensi.D2.toFixed(2),
         markahD4: markahDimensi.D4.toFixed(2),
         markahKeb: markahDimensi.KEB.toFixed(2),
-        markahTotal: total.toFixed(2)
+        markahTotal: total.toFixed(2),
+        catatan: document.getElementById("txtCatatan").value
       };
+    };
 
-      // Semak jika fungsi GAS wujud
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(mesej) {
-            alert(mesej);
-          })
-          .withFailureHandler(function(err) {
-            alert("Ralat menyimpan ke pangkalan data: " + err.message);
-          })
-          .simpanMarkah(dataHantar);
+    // 6. Kemas Kini Info Catatan
+    window.updateCatatanInfo = function() {
+      const txt = document.getElementById("txtCatatan");
+      const count = document.getElementById("countCatatan");
+      const warning = document.getElementById("warningCatatan");
+      count.innerText = `${txt.value.length} / 300`;
+      
+      if (txt.value.length > 300) {
+        warning.style.display = "inline";
+        count.style.color = "red";
       } else {
-        console.log("Mod simulasi (UI sahaja): Data tidak dihantar.", dataHantar);
+        warning.style.display = "none";
+        count.style.color = "green";
       }
     };
 
+    // 7. Semak Perakuan
+    window.checkPerakuan = function() {
+      const chk = document.getElementById("chkPerakuan");
+      const btn = document.getElementById("btnHantar");
+      
+      if (chk.checked && window.tempMarkahDihantar) {
+        btn.disabled = false;
+      } else {
+        btn.disabled = true;
+      }
+    };
+
+    // 8. Hantar ke API (Setelah perakuan ditanda)
+    window.hantarPenilaian = function() {
+      if (!window.tempMarkahDihantar) {
+        alert("Sila simpan penilaian terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnHantar");
+      btn.innerText = "Menghantar...";
+      btn.disabled = true;
+
+      fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "simpanMarkah",
+          data: window.tempMarkahDihantar
+        })
+      })
+      .then(() => {
+        alert("Markah berjaya dihantar ke sistem!");
+        kembaliKeSenarai();
+      })
+      .catch(error => {
+        alert("Ralat menghantar markah: " + error.message);
+      })
+      .finally(() => {
+        btn.innerText = "➡️ HANTAR";
+        btn.disabled = false;
+      });
+    };
+
+    // 9. Reset
     window.resetBorang = function() {
       if(confirm("Adakah anda pasti untuk set semula semua markah?")) {
-        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
-        document.querySelectorAll('.radio-label').forEach(lbl => lbl.classList.remove('selected'));
-        document.getElementById("panel-keputusan").style.display = "none";
+        resetBorangTanpaAlert();
       }
     };
 
+    function resetBorangTanpaAlert() {
+      document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+      document.querySelectorAll('.radio-label').forEach(lbl => lbl.classList.remove('selected'));
+      document.getElementById("txtCatatan").value = "";
+      document.getElementById("chkPerakuan").checked = false;
+      document.getElementById("panel-keputusan").style.display = "none";
+      document.getElementById("btnHantar").disabled = true;
+      updateCatatanInfo();
+      window.tempMarkahDihantar = null;
+    }
+
+    // 10. Init
     document.addEventListener("DOMContentLoaded", () => {
-      // Cuba dapatkan data dari GAS
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(senaraiDariSheet) {
-            if (senaraiDariSheet && senaraiDariSheet.length > 0) {
-              SENARAI_PP1 = senaraiDariSheet;
-            }
-            paparSenarai();
-          })
-          .withFailureHandler(function() {
-            paparSenarai(); // Guna data fallback
-          })
-          .getSenaraiPP1();
-      } else {
-        paparSenarai(); // Mod ujian (UI sahaja)
-      }
+      // Cuba dapatkan data dari API
+      fetch(API_URL + "?action=getSenarai")
+        .then(response => response.json())
+        .then(data => {
+          if (data && data.length > 0) {
+            SENARAI_PP1 = data;
+          }
+          paparSenarai();
+        })
+        .catch(error => {
+          console.warn("Menggunakan data fallback kerana API gagal:", error);
+          paparSenarai(); // Guna data fallback
+        });
     });
   </script>
 </body>
