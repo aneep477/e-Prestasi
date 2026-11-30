@@ -376,7 +376,7 @@
               <strong id="rTotal">0.00</strong>
             </div>
             <div class="note-box">
-              <p><strong>Nota Pengiraan:</strong> Markah bagi setiap item adalah purata Penilai 1 dan Penilai 2. Markah Elemen = (Jumlah Markah Item / Markah Penuh Elemen) &times; Pemberat Elemen.</p>
+              <p><strong>Nota Pengiraan:</strong> Markah bagi setiap item adalah purata Penilai 1 dan Penilai 2 (jika diisi). Jika hanya satu penilai diisi, markah penilai tersebut diambil kira secara terus. Markah Elemen = (Jumlah Markah Item / Markah Penuh Elemen) &times; Pemberat Elemen.</p>
             </div>
           </div>
         </div>
@@ -393,7 +393,7 @@
   </footer>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxBsMA4qzPXWTVaBP9KgMqn-Xb1AVOvkJdwGYRUFZhG4R1Rak1SVPZrfol59yEBdO4Q/execc";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxBsMA4qzPXWTVaBP9KgMqn-Xb1AVOvkJdwGYRUFZhG4R1Rak1SVPZrfol59yEBdO4Q/exec";
 
     let SENARAI_PP1 = [
       { bil: 1, kp: "700720025503", nama: "ABDUL SATAR BIN HAMZAH", jawatan: "PENSYARAH/JURULATIH KO-KURIKULUM", gred: "DG12", agensi: "KMA4002" },
@@ -476,7 +476,7 @@
           label1.onclick = function() {
             this.parentElement.querySelectorAll(".radio-label").forEach(l => l.classList.remove("selected"));
             this.classList.add("selected");
-            checkPerakuan(); // Semak semula jika checkbox dah ditanda
+            checkPerakuan();
           };
           elP1.appendChild(label1);
 
@@ -486,18 +486,17 @@
           label2.onclick = function() {
             this.parentElement.querySelectorAll(".radio-label").forEach(l => l.classList.remove("selected"));
             this.classList.add("selected");
-            checkPerakuan(); // Semak semula jika checkbox dah ditanda
+            checkPerakuan();
           };
           elP2.appendChild(label2);
         }
       });
     }
 
-    // Fungsi Simpan/Kira Markah
+    // PENGIRAAN BAHARU: Membenarkan P1 atau P2 sahaja, tidak wajib kedua-duanya.
     window.kiraMarkah = function() {
       const skorItem = {};
-      let isLengkap = true;
-      let itemTakLengkap = [];
+      let adaMarkah = false;
 
       document.querySelectorAll(".penilaian-table tr").forEach(tr => {
         const elemen = tr.dataset.elemen;
@@ -507,19 +506,27 @@
         const p1El = tr.querySelector(`input[name="p1_${elemen}_${item}"]:checked`);
         const p2El = tr.querySelector(`input[name="p2_${elemen}_${item}"]:checked`);
         
-        if (!p1El || !p2El) {
-          isLengkap = false;
-          itemTakLengkap.push(item);
+        const p1 = p1El ? parseInt(p1El.value) : null;
+        const p2 = p2El ? parseInt(p2El.value) : null;
+        
+        let skor = 0;
+        if (p1 !== null && p2 !== null) {
+          skor = (p1 + p2) / 2;
+          adaMarkah = true;
+        } else if (p1 !== null) {
+          skor = p1;
+          adaMarkah = true;
+        } else if (p2 !== null) {
+          skor = p2;
+          adaMarkah = true;
         }
-
-        const p1 = p1El ? parseInt(p1El.value) : 0;
-        const p2 = p2El ? parseInt(p2El.value) : 0;
-        skorItem[`${elemen}|${item}`] = (p1 + p2) / 2;
+        skorItem[`${elemen}|${item}`] = skor;
       });
 
-      if (!isLengkap) {
-        alert("Sila lengkapkan penilaian untuk Penilai 1 dan Penilai 2 bagi semua item sebelum menyimpan.\n\nItem belum lengkap: " + [...new Set(itemTakLengkap)].join(", "));
-        return; 
+      // Amaran jika tiada langsung markah diisi
+      if (!adaMarkah) {
+        alert("Sila isi sekurang-kurangnya satu markah (Penilai 1 atau Penilai 2) sebelum menyimpan.");
+        return;
       }
 
       const markahElemen = {};
@@ -565,7 +572,7 @@
         catatan: document.getElementById("txtCatatan").value
       };
 
-      checkPerakuan(); // Semak jika butang Hantar boleh dibuka
+      checkPerakuan(); 
     };
 
     window.updateCatatanInfo = function() {
@@ -583,7 +590,6 @@
       }
     };
 
-    // Membolehkan butang Hantar dibuka HANYA JIKA kotak ditanda DAN markah sudah disimpan/dikira
     window.checkPerakuan = function() {
       const chk = document.getElementById("chkPerakuan");
       const btn = document.getElementById("btnHantar");
@@ -595,7 +601,6 @@
       }
     };
 
-    // Hantar terus ke API (Google Sheets)
     window.hantarPenilaian = function() {
       if (!window.tempMarkahDihantar) {
         alert("Sila klik 'Simpan Penilaian' terlebih dahulu.");
@@ -609,7 +614,7 @@
 
       fetch(API_URL, {
         method: "POST",
-        mode: "no-cors", // Wajib untuk GAS POST
+        mode: "no-cors",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "simpanMarkah",
