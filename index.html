@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PBPPP - Penilaian Bersepadu Pegawai Perkhidmatan Pendidikan</title>
+  
+  <style>
+    /* =========================================
+       RESET & ASAS (REKA BENTUK KERAJAAN)
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar */
+    .gov-topbar {
+      background-color: #002060;
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 3px solid #f1c40f;
+    }
+    .gov-topbar .container {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Header Utama */
+    .main-header {
+      background-color: #ffffff;
+      padding: 20px 0;
+      border-bottom: 1px solid #ddd;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .logo-area h1 {
+      color: #002060;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+    .logo-area p {
+      color: #555;
+    }
+    .school-area {
+      text-align: right;
+    }
+    .school-area strong {
+      display: block;
+      color: #002060;
+      font-size: 16px;
+    }
+    .school-area span {
+      color: #666;
+      font-size: 13px;
+    }
+
+    /* =========================================
+       PANEL & KAD
+       ========================================= */
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .panel-header {
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #ddd;
+      padding: 15px 20px;
+    }
+    .panel-header h2 {
+      color: #002060;
+      font-size: 16px;
+    }
+    .panel-body {
+      padding: 20px;
+    }
+    .dimension-header {
+      background-color: #fff9e6;
+      border-bottom: 2px solid #f1c40f;
+    }
+    .weight {
+      font-size: 13px;
+      color: #666;
+      font-weight: normal;
+    }
+
+    /* Info Pegawai */
+    .info-panel {
+      border-left: 5px solid #002060;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      flex: 1;
+    }
+    .info-grid div {
+      display: flex;
+      flex-direction: column;
+    }
+    .info-grid span {
+      font-size: 11px;
+      color: #666;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .info-grid strong {
+      font-size: 15px;
+      color: #333;
+    }
+
+    /* =========================================
+       JADUAL (SENARAI & BORANG)
+       ========================================= */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+    }
+    .data-table, .penilaian-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      background-color: #f1f3f5;
+      color: #333;
+      text-align: left;
+      padding: 12px;
+      border-bottom: 2px solid #ddd;
+    }
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+    .data-table tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+    .text-red {
+      color: #d9534f;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #444;
+      margin: 25px 0 10px 0;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #eee;
+      text-transform: uppercase;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .penilaian-table th {
+      background-color: #002060;
+      color: #fff;
+      padding: 10px;
+      text-align: left;
+      font-weight: normal;
+    }
+    .penilaian-table td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      border-right: 1px solid #eee;
+      vertical-align: middle;
+    }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: bold; color: #002060; }
+
+    /* =========================================
+       BUTANG RADIO (ePRESTASI STYLE)
+       ========================================= */
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-start;
+    }
+    .radio-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #bbb;
+      background-color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      color: #555;
+      transition: all 0.15s ease-in-out;
+      position: relative;
+    }
+    .radio-label:hover {
+      border-color: #002060;
+      background-color: #f0f4f8;
+    }
+    .radio-label input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .radio-label.selected {
+      background-color: #002060;
+      border-color: #002060;
+      color: #fff;
+    }
+
+    /* =========================================
+       BUTANG AKSI
+       ========================================= */
+    .action-panel {
+      padding: 20px;
+      display: flex;
+      gap: 10px;
+      background-color: #f8f9fa;
+      border-top: 1px solid #ddd;
+    }
+    .btn-primary, .btn-outline, .btn-pilih {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.2s;
+    }
+    .btn-primary { background-color: #002060; color: #fff; }
+    .btn-primary:hover { background-color: #001540; }
+    .btn-outline { background-color: #fff; color: #002060; border-color: #002060; }
+    .btn-outline:hover { background-color: #f0f4f8; }
+    .btn-pilih { padding: 6px 12px; background-color: #002060; color: #fff; font-size: 12px; }
+    .btn-pilih:hover { background-color: #001540; }
+
+    /* =========================================
+       KEPUTUSAN
+       ========================================= */
+    .result-panel {
+      margin-top: 20px;
+      border: 2px solid #002060;
+    }
+    .result-header { background-color: #002060; }
+    .result-header h2 { color: #fff; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .res-box {
+      background-color: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 15px;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .res-box span {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .res-box strong { font-size: 20px; color: #002060; }
+    
+    .total-box {
+      background-color: #e6f0ff;
+      border: 2px solid #002060;
+      padding: 20px;
+      text-align: center;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+    .total-box span {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #002060;
+      margin-bottom: 8px;
+    }
+    .total-box strong { font-size: 32px; color: #002060; }
+    
+    .note-box {
+      background-color: #fffbe6;
+      border-left: 4px solid #f1c40f;
+      padding: 15px;
+      font-size: 12px;
+      color: #555;
+    }
+
+    .gov-footer {
+      background-color: #333;
+      color: #ccc;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 12px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar Kerajaan -->
+  <div class="gov-topbar">
+    <div class="container">
+      <span>Portal Rasmi Penilaian Prestasi</span>
+      <span>Kementerian Pendidikan Malaysia</span>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="container header-content">
+      <div class="logo-area">
+        <h1>PBPPP</h1>
+        <p>Penilaian Bersepadu Pegawai Perkhidmatan Pendidikan</p>
+      </div>
+      <div class="school-area">
+        <strong>SK FELDA SERI RASAU</strong>
+        <span>Guru Akademik (Melebihi 5 Tahun)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- Paparan Senarai PP1 -->
+    <section id="section-senarai" class="panel">
+      <div class="panel-header">
+        <h2>Senarai PP1 Bawah Seliaan</h2>
+      </div>
+      <div class="panel-body">
+        <p style="margin-bottom: 15px; color: #666; font-size: 13px;">Sila pilih pegawai untuk memulakan penilaian.</p>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th width="50">BIL</th>
+                <th>NO KP</th>
+                <th>NAMA</th>
+                <th>JAWATAN</th>
+                <th>GRED</th>
+                <th>KOD AGENSI</th>
+                <th>STATUS</th>
+                <th width="100">TINDAKAN</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-senarai">
+              <!-- Diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Borang Penilaian (Tersembunyi) -->
+    <section id="borang-penilaian" style="display: none;">
+      
+      <!-- Info Pegawai -->
+      <div class="panel info-panel">
+        <div class="info-grid">
+          <div><span>NAMA PEGAWAI</span><strong id="info-nama">-</strong></div>
+          <div><span>NO. KAD PENGENALAN</span><strong id="info-kp">-</strong></div>
+          <div><span>JAWATAN</span><strong id="info-jawatan">-</strong></div>
+          <div><span>GRED</span><strong id="info-gred">-</strong></div>
+        </div>
+        <button type="button" class="btn-outline" onclick="kembaliKeSenarai()">← Kembali</button>
+      </div>
+
+      <form id="form-penilaian" onsubmit="event.preventDefault();">
+        
+        <!-- D1 PROFESIONALISME -->
+        <div class="panel">
+          <div class="panel-header dimension-header">
+            <h2>D1 PROFESIONALISME <span class="weight">(30%)</span></h2>
+          </div>
+          <div class="panel-body">
+            
+            <!-- E1 -->
+            <div class="section-title">E1 NILAI PROFESIONAL <span class="weight">(6%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <thead>
+                  <tr><th width="80">KOD</th><th>ITEM</th><th width="250">PENILAI 1</th><th width="250">PENILAI 2</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-elemen="D1E1" data-item="A1.1">
+                    <td class="text-center font-bold">A1.1</td><td>AMALAN PROFESIONAL</td>
+                    <td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td>
+                  </tr>
+                  <tr data-elemen="D1E1" data-item="A1.2">
+                    <td class="text-center font-bold">A1.2</td><td>HUBUNGAN DENGAN PELANGGAN</td>
+                    <td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- E2 -->
+            <div class="section-title">E2 SAHSIAH <span class="weight">(4%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D1E2" data-item="A2.1"><td width="80" class="text-center font-bold">A2.1</td><td>MENGUTAMAKAN PENCAPAIAN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E2" data-item="A2.2"><td class="text-center font-bold">A2.2</td><td>KEPANTASAN BERTINDAK</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E2" data-item="A2.3"><td class="text-center font-bold">A2.3</td><td>KEMATANGAN EMOSI DAN KEYAKINAN DIRI</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E2" data-item="A2.4"><td class="text-center font-bold">A2.4</td><td>BUDAYA KERJA SEPASUKAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E2" data-item="A2.5"><td class="text-center font-bold">A2.5</td><td>BERFOKUSKAN PELANGGAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- E3 -->
+            <div class="section-title">E3 POTENSI <span class="weight">(4%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D1E3" data-item="A3.1"><td width="80" class="text-center font-bold">A3.1</td><td>KEPIMPINAN BERWAWASAN DAN MEMBUAT KEPUTUSAN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E3" data-item="A3.2"><td class="text-center font-bold">A3.2</td><td>PENYESUAIAN PERUBAHAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E3" data-item="A3.3"><td class="text-center font-bold">A3.3</td><td>KEINGINAN MENIMBA PENGETAHUAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E3" data-item="A3.4"><td class="text-center font-bold">A3.4</td><td>PEMIKIRAN KREATIF DAN INOVATIF</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- E4 -->
+            <div class="section-title">E4 KEILMUAN DAN PENGETAHUAN <span class="weight">(6%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D1E4" data-item="A4.1"><td width="80" class="text-center font-bold">A4.1</td><td>DASAR-DASAR KERAJAAN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E4" data-item="A4.2"><td class="text-center font-bold">A4.2</td><td>PERATURAN DAN PEKELILING</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E4" data-item="A4.3"><td class="text-center font-bold">A4.3</td><td>PENGUASAAN BIDANG TUGAS</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E4" data-item="A4.4"><td class="text-center font-bold">A4.4</td><td>TEKNOLOGI MAKLUMAT DAN KOMUNIKASI (TMK)</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- E5 -->
+            <div class="section-title">E5 KESEDIAAN DAN KEWIBAWAAN <span class="weight">(10%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D1E5" data-item="A5.1"><td width="80" class="text-center font-bold">A5.1</td><td>KESEDIAAN MENJALANKAN ARAHAN / TUGAS-TUGAS LAIN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D1E5" data-item="A5.2"><td class="text-center font-bold">A5.2</td><td>KEUPAYAAN MELAKSANAKAN BIMBINGAN DAN PEMENTORAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- D2 PENGLIBATAN -->
+        <div class="panel">
+          <div class="panel-header dimension-header">
+            <h2>D2 PENGLIBATAN <span class="weight">(10%)</span></h2>
+          </div>
+          <div class="panel-body">
+            <div class="section-title">E1 HUBUNGAN LUAR <span class="weight">(5%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D2E1" data-item="A1.1"><td width="80" class="text-center font-bold">A1.1</td><td>JALINAN DAN JARINGAN (NETWORKING AND LINKAGES)</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="section-title">E2 SUMBANGAN <span class="weight">(5%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D2E2" data-item="A2.1"><td width="80" class="text-center font-bold">A2.1</td><td>SUMBANGAN PROFESIONAL DAN / ATAU SOSIAL</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- D4 KEMAHIRAN -->
+        <div class="panel">
+          <div class="panel-header dimension-header">
+            <h2>D4 KEMAHIRAN <span class="weight">(60%)</span></h2>
+          </div>
+          <div class="panel-body">
+            <div class="section-title">E1 PERANCANGAN PdP <span class="weight">(20%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D4E1" data-item="A1.1"><td width="80" class="text-center font-bold">A1.1</td><td>PENGETAHUAN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D4E1" data-item="A1.2"><td class="text-center font-bold">A1.2</td><td>PERANCANGAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D4E1" data-item="A1.3"><td class="text-center font-bold">A1.3</td><td>PENGETAHUAN PENTAKSIRAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="section-title">E2 PELAKSANAAN PdP <span class="weight">(30%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D4E2" data-item="A2.1"><td width="80" class="text-center font-bold">A2.1</td><td>PENYAMPAIAN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D4E2" data-item="A2.2"><td class="text-center font-bold">A2.2</td><td>PENGGUNAAN SUMBER PENDIDIKAN</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                  <tr data-elemen="D4E2" data-item="A2.3"><td class="text-center font-bold">A2.3</td><td>KEMAHIRAN KOMUNIKASI</td><td><div class="radio-group p1"></div></td><td><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="section-title">E3 PENTAKSIRAN PdP <span class="weight">(10%)</span></div>
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="D4E3" data-item="A3.1"><td width="80" class="text-center font-bold">A3.1</td><td>PENILAIAN PRESTASI PELAJAR / PESERTA</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- KEBERHASILAN -->
+        <div class="panel">
+          <div class="panel-header dimension-header">
+            <h2>KEBERHASILAN <span class="weight">(10%)</span></h2>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrapper">
+              <table class="penilaian-table">
+                <tbody>
+                  <tr data-elemen="KEB" data-item="A1.1"><td width="80" class="text-center font-bold">A1.1</td><td>KEBERHASILAN</td><td width="250"><div class="radio-group p1"></div></td><td width="250"><div class="radio-group p2"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Butang Aksi & Keputusan -->
+        <div class="panel action-panel">
+          <button type="button" class="btn-primary" onclick="kiraMarkah()">Kira Markah Keseluruhan</button>
+          <button type="button" class="btn-outline" onclick="resetBorang()">Set Semula</button>
+        </div>
+
+        <div class="panel result-panel" id="panel-keputusan" style="display: none;">
+          <div class="panel-header result-header">
+            <h2>Keputusan Simulasi Markah</h2>
+          </div>
+          <div class="panel-body">
+            <div class="result-grid">
+              <div class="res-box"><span>D1 PROFESIONALISME (30%)</span><strong id="rD1">0.00</strong></div>
+              <div class="res-box"><span>D2 PENGLIBATAN (10%)</span><strong id="rD2">0.00</strong></div>
+              <div class="res-box"><span>D4 KEMAHIRAN (60%)</span><strong id="rD4">0.00</strong></div>
+              <div class="res-box"><span>KEBERHASILAN (10%)</span><strong id="rKeb">0.00</strong></div>
+            </div>
+            <div class="total-box">
+              <span>MARKAH KESELURUHAN (100%)</span>
+              <strong id="rTotal">0.00</strong>
+            </div>
+            <div class="note-box">
+              <p><strong>Nota Pengiraan:</strong> Markah bagi setiap item adalah purata Penilai 1 dan Penilai 2. Markah Elemen = (Jumlah Markah Item / Markah Penuh Elemen) &times; Pemberat Elemen. Markah Keseluruhan = Hasil Tambah D1 + D2 + D4 + Keberhasilan.</p>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </section>
+  </main>
+
+  <footer class="gov-footer">
+    <div class="container">
+      <p>Hak Cipta Terpelihara &copy; 2024 Kementerian Pendidikan Malaysia</p>
+      <p>Sistem Simulasi PBPPP v2.0 | Untuk Kegunaan Dalaman Sahaja</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       1. DATA PENSYARAH (Senarai PP1 Bawah Seliaan)
+       ============================================================ */
+    const SENARAI_PP1 = [
+      { bil: 1, kp: "700720025503", nama: "ABDUL SATAR BIN HAMZAH", jawatan: "PENSYARAH/JURULATIH KO-KURIKULUM", gred: "DG12", agensi: "KMA4002" },
+      { bil: 2, kp: "890510085516", nama: "AMIRAH BINTI SALIM", jawatan: "PENSYARAH AKADEMIK", gred: "DG10", agensi: "KMA4002" },
+      { bil: 3, kp: "690805025485", nama: "KHOLID BIN SALEH", jawatan: "PENSYARAH/JURULATIH KO-KURIKULUM", gred: "DG14", agensi: "KMA4002" },
+      { bil: 4, kp: "690825105749", nama: "MOHD AZMAN BIN BASIRUN", jawatan: "PENSYARAH AKADEMIK", gred: "DG14", agensi: "KMA4002" },
+      { bil: 5, kp: "700628115303", nama: "MUSAIDI BIN MUSTAFFA", jawatan: "PENSYARAH AKADEMIK", gred: "DG14", agensi: "KMA4002" },
+      { bil: 6, kp: "791102145811", nama: "YUSAINY BIN AZIZAN", jawatan: "PENSYARAH AKADEMIK", gred: "DG14", agensi: "KMA4002" }
+    ];
+
+    /* ============================================================
+       2. KONFIGURASI PEMBERAT ELEMEN & DIMENSI
+       ============================================================ */
+    const ELEMEN_CONFIG = [
+      { id: "D1E1", pemberat: 6, items: ["A1.1", "A1.2"] },
+      { id: "D1E2", pemberat: 4, items: ["A2.1", "A2.2", "A2.3", "A2.4", "A2.5"] },
+      { id: "D1E3", pemberat: 4, items: ["A3.1", "A3.2", "A3.3", "A3.4"] },
+      { id: "D1E4", pemberat: 6, items: ["A4.1", "A4.2", "A4.3", "A4.4"] },
+      { id: "D1E5", pemberat: 10, items: ["A5.1", "A5.2"] },
+      { id: "D2E1", pemberat: 5, items: ["A1.1"] },
+      { id: "D2E2", pemberat: 5, items: ["A2.1"] },
+      { id: "D4E1", pemberat: 20, items: ["A1.1", "A1.2", "A1.3"] },
+      { id: "D4E2", pemberat: 30, items: ["A2.1", "A2.2", "A2.3"] },
+      { id: "D4E3", pemberat: 10, items: ["A3.1"] },
+      { id: "KEB", pemberat: 10, items: ["A1.1"] }
+    ];
+
+    const DIMENSI_CONFIG = {
+      D1: { elemen: ["D1E1", "D1E2", "D1E3", "D1E4", "D1E5"] },
+      D2: { elemen: ["D2E1", "D2E2"] },
+      D4: { elemen: ["D4E1", "D4E2", "D4E3"] },
+      KEB: { elemen: ["KEB"] }
+    };
+
+    let pegawaiTerpilih = null;
+
+    /* ============================================================
+       3. FUNGSI-FUNGSI UTAMA
+       ============================================================ */
+    
+    // Jana Senarai PP1 di skrin utama
+    function paparSenarai() {
+      const tbody = document.getElementById("tbody-senarai");
+      tbody.innerHTML = "";
+      
+      SENARAI_PP1.forEach((p, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.bil}</td>
+          <td>${p.kp}</td>
+          <td><strong>${p.nama}</strong></td>
+          <td>${p.jawatan}</td>
+          <td>${p.gred}</td>
+          <td>${p.agensi}</td>
+          <td><span class="text-red">Masih Belum Hantar</span></td>
+          <td><button class="btn-pilih" onclick="pilihPegawai(${index})">Nilai</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Pilih Pegawai & Papar Borang
+    window.pilihPegawai = function(index) {
+      pegawaiTerpilih = SENARAI_PP1[index];
+      
+      document.getElementById("info-nama").innerText = pegawaiTerpilih.nama;
+      document.getElementById("info-kp").innerText = pegawaiTerpilih.kp;
+      document.getElementById("info-jawatan").innerText = pegawaiTerpilih.jawatan;
+      document.getElementById("info-gred").innerText = pegawaiTerpilih.gred;
+      
+      document.getElementById("section-senarai").style.display = "none";
+      document.getElementById("borang-penilaian").style.display = "block";
+      
+      // Sediakan butang radio jika belum wujud
+      if (document.querySelector(".p1").innerHTML === "") {
+        janaButangRadio();
+      }
+      
+      document.getElementById("panel-keputusan").style.display = "none";
+      window.scrollTo(0, 0);
+    };
+
+    // Kembali ke Senarai
+    window.kembaliKeSenarai = function() {
+      document.getElementById("section-senarai").style.display = "block";
+      document.getElementById("borang-penilaian").style.display = "none";
+      window.scrollTo(0, 0);
+    };
+
+    // Jana Butang Radio (Ganti Dropdown)
+    function janaButangRadio() {
+      document.querySelectorAll(".penilaian-table tr").forEach(tr => {
+        const elP1 = tr.querySelector(".p1");
+        const elP2 = tr.querySelector(".p2");
+        
+        if (!elP1 || !elP2) return;
+
+        // Jana P1
+        for (let i = 5; i >= 1; i--) {
+          const label = document.createElement("label");
+          label.className = "radio-label";
+          label.innerHTML = `<input type="radio" name="p1_${tr.dataset.elemen}_${tr.dataset.item}" value="${i}"> ${i}`;
+          label.onclick = function() {
+            const group = this.parentElement;
+            group.querySelectorAll(".radio-label").forEach(l => l.classList.remove("selected"));
+            this.classList.add("selected");
+          };
+          elP1.appendChild(label);
+        }
+
+        // Jana P2
+        for (let i = 5; i >= 1; i--) {
+          const label = document.createElement("label");
+          label.className = "radio-label";
+          label.innerHTML = `<input type="radio" name="p2_${tr.dataset.elemen}_${tr.dataset.item}" value="${i}"> ${i}`;
+          label.onclick = function() {
+            const group = this.parentElement;
+            group.querySelectorAll(".radio-label").forEach(l => l.classList.remove("selected"));
+            this.classList.add("selected");
+          };
+          elP2.appendChild(label);
+        }
+      });
+    }
+
+    // Kira Markah
+    window.kiraMarkah = function() {
+      const skorItem = {};
+      
+      // Kumpul markah dari borang
+      document.querySelectorAll(".penilaian-table tr").forEach(tr => {
+        const elemen = tr.dataset.elemen;
+        const item = tr.dataset.item;
+        if(!elemen || !item) return;
+
+        const p1El = tr.querySelector(`input[name="p1_${elemen}_${item}"]:checked`);
+        const p2El = tr.querySelector(`input[name="p2_${elemen}_${item}"]:checked`);
+        
+        const p1 = p1El ? parseInt(p1El.value) : 0;
+        const p2 = p2El ? parseInt(p2El.value) : 0;
+        
+        skorItem[`${elemen}|${item}`] = (p1 + p2) / 2;
+      });
+
+      // Kira Markah Elemen
+      const markahElemen = {};
+      ELEMEN_CONFIG.forEach(el => {
+        let jumlahItem = 0;
+        el.items.forEach(item => {
+          jumlahItem += (skorItem[`${el.id}|${item}`] || 0);
+        });
+        const markahPenuh = el.items.length * 5;
+        markahElemen[el.id] = (jumlahItem / markahPenuh) * el.pemberat;
+      });
+
+      // Kira Markah Dimensi
+      const markahDimensi = {};
+      Object.keys(DIMENSI_CONFIG).forEach(dim => {
+        let jumlahDim = 0;
+        DIMENSI_CONFIG[dim].elemen.forEach(elId => {
+          jumlahDim += (markahElemen[elId] || 0);
+        });
+        markahDimensi[dim] = jumlahDim;
+      });
+
+      // Papar Keputusan
+      const total = markahDimensi.D1 + markahDimensi.D2 + markahDimensi.D4 + markahDimensi.KEB;
+      
+      document.getElementById("rD1").innerText = markahDimensi.D1.toFixed(2);
+      document.getElementById("rD2").innerText = markahDimensi.D2.toFixed(2);
+      document.getElementById("rD4").innerText = markahDimensi.D4.toFixed(2);
+      document.getElementById("rKeb").innerText = markahDimensi.KEB.toFixed(2);
+      document.getElementById("rTotal").innerText = total.toFixed(2);
+      
+      document.getElementById("panel-keputusan").style.display = "block";
+      
+      // Skrol ke keputusan dengan perlahan
+      document.getElementById("panel-keputusan").scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // Reset Borang
+    window.resetBorang = function() {
+      if(confirm("Adakah anda pasti untuk set semula semua markah?")) {
+        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+        document.querySelectorAll('.radio-label').forEach(lbl => lbl.classList.remove('selected'));
+        document.getElementById("panel-keputusan").style.display = "none";
+      }
+    };
+
+    // Jalankan fungsi apabila halaman dimuat
+    document.addEventListener("DOMContentLoaded", () => {
+      paparSenarai();
+    });
+  </script>
+</body>
+</html>
