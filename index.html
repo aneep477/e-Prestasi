@@ -78,7 +78,7 @@
     .perakuan-box input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; }
     .perakuan-box label { font-size: 13px; line-height: 1.4; cursor: pointer; }
 
-    /* Buttons (Disusun Selari) */
+    /* Buttons */
     .action-panel { padding: 20px; display: flex; gap: 15px; background-color: #f8f9fa; border-top: 1px solid #ddd; flex-wrap: wrap; justify-content: center; }
     .btn-primary, .btn-outline, .btn-pilih, .btn-cetak, .btn-hantar { padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; border: 1px solid transparent; transition: background 0.2s; display: inline-flex; align-items: center; gap: 8px; }
     .btn-primary { background-color: #002060; color: #fff; }
@@ -393,14 +393,8 @@
   </footer>
 
   <script>
-    /* ============================================================
-       KONFIGURASI API GAS
-       ============================================================ */
     const API_URL = "https://script.google.com/macros/s/AKfycbxBsMA4qzPXWTVaBP9KgMqn-Xb1AVOvkJdwGYRUFZhG4R1Rak1SVPZrfol59yEBdO4Q/exec";
 
-    /* ============================================================
-       DATA LALAI (FALLBACK JIKA API GAGAL)
-       ============================================================ */
     let SENARAI_PP1 = [
       { bil: 1, kp: "700720025503", nama: "ABDUL SATAR BIN HAMZAH", jawatan: "PENSYARAH/JURULATIH KO-KURIKULUM", gred: "DG12", agensi: "KMA4002" },
       { bil: 2, kp: "890510085516", nama: "AMIRAH BINTI SALIM", jawatan: "PENSYARAH AKADEMIK", gred: "DG10", agensi: "KMA4002" },
@@ -433,24 +427,14 @@
 
     let pegawaiTerpilih = null;
 
-    /* ============================================================
-       FUNGSI UI & VALIDASI
-       ============================================================ */
-    
-    // 1. Papar Senarai
     function paparSenarai() {
       const tbody = document.getElementById("tbody-senarai");
       tbody.innerHTML = "";
-      
       SENARAI_PP1.forEach((p, index) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${p.bil}</td>
-          <td>${p.kp}</td>
-          <td><strong>${p.nama}</strong></td>
-          <td>${p.jawatan}</td>
-          <td>${p.gred}</td>
-          <td>${p.agensi}</td>
+          <td>${p.bil}</td><td>${p.kp}</td><td><strong>${p.nama}</strong></td>
+          <td>${p.jawatan}</td><td>${p.gred}</td><td>${p.agensi}</td>
           <td><span class="text-red">Masih Belum Hantar</span></td>
           <td><button class="btn-pilih" onclick="pilihPegawai(${index})">Nilai</button></td>
         `;
@@ -458,10 +442,8 @@
       });
     }
 
-    // 2. Pilih Pegawai
     window.pilihPegawai = function(index) {
       pegawaiTerpilih = SENARAI_PP1[index];
-      
       document.getElementById("info-nama").innerText = pegawaiTerpilih.nama;
       document.getElementById("info-kp").innerText = pegawaiTerpilih.kp;
       document.getElementById("info-jawatan").innerText = pegawaiTerpilih.jawatan;
@@ -470,61 +452,53 @@
       document.getElementById("section-senarai").style.display = "none";
       document.getElementById("borang-penilaian").style.display = "block";
       
-      if (document.querySelector(".p1").innerHTML === "") {
-        janaButangRadio();
-      }
-      
-      // Reset borang apabila tukar pegawai
+      if (document.querySelector(".p1").innerHTML === "") janaButangRadio();
       resetBorangTanpaAlert(); 
       window.scrollTo(0, 0);
     };
 
-    // 3. Kembali
     window.kembaliKeSenarai = function() {
       document.getElementById("section-senarai").style.display = "block";
       document.getElementById("borang-penilaian").style.display = "none";
       window.scrollTo(0, 0);
     };
 
-    // 4. Jana Butang Radio
     function janaButangRadio() {
       document.querySelectorAll(".penilaian-table tr").forEach(tr => {
         const elP1 = tr.querySelector(".p1");
         const elP2 = tr.querySelector(".p2");
-        
         if (!elP1 || !elP2) return;
 
         for (let i = 5; i >= 1; i--) {
-          const label = document.createElement("label");
-          label.className = "radio-label";
-          label.innerHTML = `<input type="radio" name="p1_${tr.dataset.elemen}_${tr.dataset.item}" value="${i}"> ${i}`;
-          label.onclick = function() {
+          const label1 = document.createElement("label");
+          label1.className = "radio-label";
+          label1.innerHTML = `<input type="radio" name="p1_${tr.dataset.elemen}_${tr.dataset.item}" value="${i}"> ${i}`;
+          label1.onclick = function() {
             this.parentElement.querySelectorAll(".radio-label").forEach(l => l.classList.remove("selected"));
             this.classList.add("selected");
+            checkPerakuan(); // Semak semula jika checkbox dah ditanda
           };
-          elP1.appendChild(label);
-        }
+          elP1.appendChild(label1);
 
-        for (let i = 5; i >= 1; i--) {
-          const label = document.createElement("label");
-          label.className = "radio-label";
-          label.innerHTML = `<input type="radio" name="p2_${tr.dataset.elemen}_${tr.dataset.item}" value="${i}"> ${i}`;
-          label.onclick = function() {
+          const label2 = document.createElement("label");
+          label2.className = "radio-label";
+          label2.innerHTML = `<input type="radio" name="p2_${tr.dataset.elemen}_${tr.dataset.item}" value="${i}"> ${i}`;
+          label2.onclick = function() {
             this.parentElement.querySelectorAll(".radio-label").forEach(l => l.classList.remove("selected"));
             this.classList.add("selected");
+            checkPerakuan(); // Semak semula jika checkbox dah ditanda
           };
-          elP2.appendChild(label);
+          elP2.appendChild(label2);
         }
       });
     }
 
-    // 5. Kira Markah (Dengan Validasi)
+    // Fungsi Simpan/Kira Markah
     window.kiraMarkah = function() {
       const skorItem = {};
       let isLengkap = true;
       let itemTakLengkap = [];
 
-      // Semak dan kumpul markah
       document.querySelectorAll(".penilaian-table tr").forEach(tr => {
         const elemen = tr.dataset.elemen;
         const item = tr.dataset.item;
@@ -540,17 +514,14 @@
 
         const p1 = p1El ? parseInt(p1El.value) : 0;
         const p2 = p2El ? parseInt(p2El.value) : 0;
-        
         skorItem[`${elemen}|${item}`] = (p1 + p2) / 2;
       });
 
-      // Jika ada item yang belum dinilai oleh Penilai 1 atau Penilai 2
       if (!isLengkap) {
         alert("Sila lengkapkan penilaian untuk Penilai 1 dan Penilai 2 bagi semua item sebelum menyimpan.\n\nItem belum lengkap: " + [...new Set(itemTakLengkap)].join(", "));
         return; 
       }
 
-      // Kira Markah Elemen
       const markahElemen = {};
       ELEMEN_CONFIG.forEach(el => {
         let jumlahItem = 0;
@@ -561,7 +532,6 @@
         markahElemen[el.id] = (jumlahItem / markahPenuh) * el.pemberat;
       });
 
-      // Kira Markah Dimensi
       const markahDimensi = {};
       Object.keys(DIMENSI_CONFIG).forEach(dim => {
         let jumlahDim = 0;
@@ -582,7 +552,6 @@
       document.getElementById("panel-keputusan").style.display = "block";
       document.getElementById("panel-keputusan").scrollIntoView({ behavior: 'smooth' });
 
-      // Simpan markah sementara dalam objek global (untuk Hantar)
       window.tempMarkahDihantar = {
         nama: pegawaiTerpilih.nama,
         kp: pegawaiTerpilih.kp,
@@ -595,9 +564,10 @@
         markahTotal: total.toFixed(2),
         catatan: document.getElementById("txtCatatan").value
       };
+
+      checkPerakuan(); // Semak jika butang Hantar boleh dibuka
     };
 
-    // 6. Kemas Kini Info Catatan
     window.updateCatatanInfo = function() {
       const txt = document.getElementById("txtCatatan");
       const count = document.getElementById("countCatatan");
@@ -613,7 +583,7 @@
       }
     };
 
-    // 7. Semak Perakuan
+    // Membolehkan butang Hantar dibuka HANYA JIKA kotak ditanda DAN markah sudah disimpan/dikira
     window.checkPerakuan = function() {
       const chk = document.getElementById("chkPerakuan");
       const btn = document.getElementById("btnHantar");
@@ -625,20 +595,21 @@
       }
     };
 
-    // 8. Hantar ke API (Setelah perakuan ditanda)
+    // Hantar terus ke API (Google Sheets)
     window.hantarPenilaian = function() {
       if (!window.tempMarkahDihantar) {
-        alert("Sila simpan penilaian terlebih dahulu.");
+        alert("Sila klik 'Simpan Penilaian' terlebih dahulu.");
         return;
       }
 
       const btn = document.getElementById("btnHantar");
-      btn.innerText = "Menghantar...";
+      const originalText = btn.innerHTML;
+      btn.innerHTML = "Menghantar...";
       btn.disabled = true;
 
       fetch(API_URL, {
         method: "POST",
-        mode: "no-cors",
+        mode: "no-cors", // Wajib untuk GAS POST
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "simpanMarkah",
@@ -651,18 +622,13 @@
       })
       .catch(error => {
         alert("Ralat menghantar markah: " + error.message);
-      })
-      .finally(() => {
-        btn.innerText = "➡️ HANTAR";
-        btn.disabled = false;
+        btn.innerHTML = originalText;
+        checkPerakuan();
       });
     };
 
-    // 9. Reset
     window.resetBorang = function() {
-      if(confirm("Adakah anda pasti untuk set semula semua markah?")) {
-        resetBorangTanpaAlert();
-      }
+      if(confirm("Adakah anda pasti untuk set semula semua markah?")) resetBorangTanpaAlert();
     };
 
     function resetBorangTanpaAlert() {
@@ -676,20 +642,16 @@
       window.tempMarkahDihantar = null;
     }
 
-    // 10. Init
     document.addEventListener("DOMContentLoaded", () => {
-      // Cuba dapatkan data dari API
       fetch(API_URL + "?action=getSenarai")
         .then(response => response.json())
         .then(data => {
-          if (data && data.length > 0) {
-            SENARAI_PP1 = data;
-          }
+          if (data && data.length > 0) SENARAI_PP1 = data;
           paparSenarai();
         })
         .catch(error => {
           console.warn("Menggunakan data fallback kerana API gagal:", error);
-          paparSenarai(); // Guna data fallback
+          paparSenarai();
         });
     });
   </script>
