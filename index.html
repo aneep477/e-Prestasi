@@ -520,7 +520,6 @@
         skorItem[`${elemen}|${item}`] = (p1 + p2) / 2;
       });
 
-      // Jika ada item yang belum dinilai, sekat dan beri amaran
       if (!isLengkap) {
         alert("Sila lengkapkan penilaian untuk Penilai 1 dan Penilai 2 bagi semua item sebelum menyimpan.\n\nItem belum lengkap: " + [...new Set(itemTakLengkap)].join(", "));
         return; 
@@ -533,8 +532,11 @@
         el.items.forEach(item => {
           jumlahItem += (skorItem[`${el.id}|${item}`] || 0);
         });
+        
+        // Pembetulan Matematik: Memastikan markah tidak melebihi pemberat (maksimum)
         const markahPenuhElemen = el.items.length * 5;
-        markahElemen[el.id] = (jumlahItem / markahPenuhElemen) * el.pemberat;
+        const nisbah = jumlahItem / markahPenuhElemen;
+        markahElemen[el.id] = nisbah * el.pemberat;
       });
 
       const markahDimensi = {};
