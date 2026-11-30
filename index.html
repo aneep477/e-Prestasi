@@ -494,13 +494,12 @@
       });
     }
 
-    // PENGIRAAN DIBETULKAN: Had markah maksimum 100%
+    // PENGIRAAN DIBETULKAN: Membenarkan isi P1 atau P2 sahaja, atau kedua-duanya.
     window.kiraMarkah = function() {
       const skorItem = {};
       let isLengkap = true;
       let itemTakLengkap = [];
 
-      // Semak dan kumpul markah
       document.querySelectorAll(".penilaian-table tr").forEach(tr => {
         const elemen = tr.dataset.elemen;
         const item = tr.dataset.item;
@@ -509,19 +508,28 @@
         const p1El = tr.querySelector(`input[name="p1_${elemen}_${item}"]:checked`);
         const p2El = tr.querySelector(`input[name="p2_${elemen}_${item}"]:checked`);
         
-        if (!p1El || !p2El) {
+        // Semakan: Hanya memerlukan sekurang-kurangnya SATU penilai diisi
+        if (!p1El && !p2El) {
           isLengkap = false;
           itemTakLengkap.push(item);
         }
 
-        const p1 = p1El ? parseInt(p1El.value) : 0;
-        const p2 = p2El ? parseInt(p2El.value) : 0;
+        const p1 = p1El ? parseInt(p1El.value) : null;
+        const p2 = p2El ? parseInt(p2El.value) : null;
         
-        skorItem[`${elemen}|${item}`] = (p1 + p2) / 2;
+        let skor = 0;
+        if (p1 !== null && p2 !== null) {
+          skor = (p1 + p2) / 2; // Purata jika dua-dua diisi
+        } else if (p1 !== null) {
+          skor = p1; // Ambil P1 jika P2 kosong
+        } else if (p2 !== null) {
+          skor = p2; // Ambil P2 jika P1 kosong
+        }
+        skorItem[`${elemen}|${item}`] = skor;
       });
 
       if (!isLengkap) {
-        alert("Sila lengkapkan penilaian untuk Penilai 1 dan Penilai 2 bagi semua item sebelum menyimpan.\n\nItem belum lengkap: " + [...new Set(itemTakLengkap)].join(", "));
+        alert("Sila isi markah untuk Penilai 1 ATAU Penilai 2 bagi semua item sebelum menyimpan.\n\nItem belum lengkap: " + [...new Set(itemTakLengkap)].join(", "));
         return; 
       }
 
@@ -532,11 +540,8 @@
         el.items.forEach(item => {
           jumlahItem += (skorItem[`${el.id}|${item}`] || 0);
         });
-        
-        // Pembetulan Matematik: Memastikan markah tidak melebihi pemberat (maksimum)
         const markahPenuhElemen = el.items.length * 5;
-        const nisbah = jumlahItem / markahPenuhElemen;
-        markahElemen[el.id] = nisbah * el.pemberat;
+        markahElemen[el.id] = (jumlahItem / markahPenuhElemen) * el.pemberat;
       });
 
       const markahDimensi = {};
