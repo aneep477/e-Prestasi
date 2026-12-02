@@ -4,27 +4,333 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PBPPP · Senarai PYD (PP1) — IPG Kampus Darul Aman</title>
-<link rel="stylesheet" href="app.css">
+<style>
+/* PBPPP · Senarai PYD — gaya dokumen rasmi (KPM)
+   4px grid · hairline borders · satu aksen emas · tiada gradien/glow */
+
+:root{
+  --navy:#0b2b5b;
+  --navy-2:#123a6f;
+  --gold:#b8933a;
+  --ink:#1b2430;
+  --ink-2:#46536a;
+  --muted:#6b7789;
+  --line:#d3dae4;
+  --line-2:#e6eaf0;
+  --paper:#ffffff;
+  --bg:#eef1f5;
+  --ok:#166534;
+  --ok-bg:#f0f7f1;
+  --warn:#92400e;
+  --warn-bg:#fdf7ec;
+  --bad:#991b1b;
+  --bad-bg:#fbf1f1;
+  --sel:#eaf0fa;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font:13px/1.45 Arial,"Segoe UI",Helvetica,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0 0 4px;font-weight:600}
+a{color:var(--navy)}
+p{margin:0 0 8px}
+.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.sp{flex:1}
+.sep{width:1px;height:11px;background:rgba(255,255,255,.35);display:inline-block}
+
+/* ---------- jalur & masthead ---------- */
+.govstrip{background:var(--navy);color:#dfe6f2;font-size:11px}
+.govstrip .wrap{display:flex;align-items:center;gap:10px;height:30px;flex-wrap:wrap}
+.govstrip .mono{color:#c9d6ea;letter-spacing:.02em}
+
+.masthead{background:var(--paper);border-bottom:3px solid var(--gold)}
+.masthead .wrap{display:flex;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
+.crest{
+  width:46px;height:46px;flex:none;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;letter-spacing:.04em;border-bottom:3px solid var(--gold)
+}
+.titles{min-width:260px}
+.kicker{font-size:11px;color:var(--muted);margin-bottom:3px}
+.masthead h1{font-size:21px;line-height:1.2;color:var(--navy);letter-spacing:-.01em}
+.masthead .sub{font-size:12px;color:var(--ink-2);margin-top:3px}
+.mastmeta{margin:0 0 0 auto;display:flex;border-left:1px solid var(--line-2)}
+.mastmeta>div{padding:2px 16px;border-right:1px solid var(--line-2)}
+.mastmeta>div:last-child{border-right:0;padding-right:0}
+.mastmeta dt{font-size:10px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.mastmeta dd{margin:0;font-size:12px;font-weight:600;color:var(--ink)}
+.mastmeta dd.warn{color:var(--warn)}
+.mastmeta dd.ok{color:var(--ok)}
+
+/* ---------- bar alat ---------- */
+.toolbar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(11,43,91,.04)}
+.toolbar .wrap{display:flex;align-items:center;gap:12px;min-height:44px;flex-wrap:wrap}
+.crumbs{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
+.crumbs a:hover{color:var(--navy);border-bottom-color:var(--line)}
+.crumbs i{font-style:normal;color:#b3bcc9}
+.crumbs b{color:var(--ink);font-weight:600}
+.toolbar .ctrls{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+
+/* ---------- kawalan ---------- */
+button{
+  font:inherit;font-size:12.5px;height:30px;padding:0 12px;border-radius:3px;
+  border:1px solid #b9c3d2;background:var(--paper);color:var(--ink);cursor:pointer;
+  transition:background-color .12s,border-color .12s,color .12s
+}
+button:hover{border-color:#8e9cae;background:#f5f7fa}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--navy);outline-offset:2px
+}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+button.pri:hover{background:var(--navy-2);border-color:var(--navy-2)}
+button.ghost{background:transparent;border-color:transparent;color:var(--navy)}
+button.ghost:hover{background:var(--sel);border-color:var(--sel)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{height:26px;padding:0 10px;font-size:12px}
+
+select,input,textarea{
+  font:inherit;font-size:12.5px;height:30px;padding:0 8px;border:1px solid #b9c3d2;
+  border-radius:3px;background:#fff;color:var(--ink);max-width:100%
+}
+textarea{height:auto;padding:6px 8px;line-height:1.45}
+.toolbar select,.toolbar input{height:28px;font-size:12px;width:auto}
+
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 200px}
+.note{font-size:11.5px;color:var(--muted)}
+
+/* ---------- status chip ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  padding:2px 7px;border-radius:2px;border:1px solid var(--line);background:#f3f5f8;color:var(--ink-2);
+  white-space:nowrap;line-height:16px
+}
+.pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.pill.grey{background:#f3f5f8;border-color:#d9e0e9;color:#4b5768}
+.pill.grey::before{background:#8b97a8}
+.pill.amber{background:var(--warn-bg);border-color:#ecd9b4;color:var(--warn)}
+.pill.amber::before{background:#c98a2a}
+.pill.green{background:var(--ok-bg);border-color:#c5ddc9;color:var(--ok)}
+.pill.green::before{background:#1e7a3f}
+.pill.blue{background:#eef3fb;border-color:#cfdcf0;color:#22457d}
+.pill.bad{background:var(--bad-bg);border-color:#e8c9c9;color:var(--bad)}
+
+/* ---------- banner ---------- */
+.banner{margin:16px auto 0;max-width:1200px;padding:10px 14px;border:1px solid #e6d3a8;border-left:3px solid var(--gold);background:#fdf9ef;color:#5c4413;font-size:12px}
+.banner a{color:#5c4413;font-weight:700}
+
+/* ---------- halaman ---------- */
+main{max-width:1200px;margin:0 auto;padding:20px 24px 32px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border:1px solid var(--line);border-radius:4px;margin-bottom:16px}
+.kpis>div{padding:10px 16px;border-left:1px solid var(--line-2)}
+.kpis>div:first-child{border-left:0}
+.kpis span{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.kpis b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.panel-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:#f7f9fc}
+.panel-head h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.panel-head .tag{margin-left:auto;font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;border-left:1px solid var(--line);padding-left:10px}
+.panel-body{padding:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:16px}
+.cardhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.cardhead h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.tag{font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.scroll{overflow:auto}
+
+/* ---------- jadual senarai ---------- */
+table.senarai{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1150px}
+table.senarai th:nth-child(4),table.senarai td:nth-child(4){width:230px}
+table.senarai th:nth-child(5),table.senarai td:nth-child(5){width:250px}
+table.senarai th,table.senarai td{border-bottom:1px solid var(--line-2);padding:8px 12px;text-align:left;vertical-align:middle}
+table.senarai thead th{
+  background:var(--navy);color:#fff;font-size:10.5px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;border-bottom:0;padding:8px 12px
+}
+table.senarai tbody tr:hover{background:#f7f9fc}
+table.senarai tbody tr.hantar{background:#f6faf7}
+table.senarai tbody tr.hantar:hover{background:#eef6f0}
+table.senarai td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.senarai tbody tr:last-child td{border-bottom:0}
+table.senarai .kosong td{padding:18px 12px}
+
+details.card summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy)}
+details.card[open] summary{margin-bottom:12px}
+#cardTambah input{max-width:420px}
+
+/* ---------- borang ---------- */
+.borangbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.borangbar .sp{flex:1}
+.sheet{
+  background:var(--paper);padding:24px 28px 28px;border:1px solid #c3ccd9;
+  margin-bottom:28px;max-width:1000px;margin-left:auto;margin-right:auto
+}
+.kop{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.kop .kpm{font-weight:700;font-size:14px;letter-spacing:.08em;color:var(--navy)}
+.kop .t1{font-weight:700;font-size:17px;margin-top:8px;letter-spacing:.06em}
+.kop .t2{font-weight:700;font-size:11.5px;margin-top:3px}
+.kop .t3{font-size:10.5px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.meta{display:flex;justify-content:space-between;gap:20px;font-size:12px;margin:6px 0 12px;flex-wrap:wrap}
+.meta div{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.meta b{font-weight:600}
+.blk{margin:12px 0}
+.blk h3{font-size:11.5px;margin:0 0 6px;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line-2);padding-bottom:4px}
+.blk h3.ctr{text-align:center;border-bottom:0;margin-top:16px;font-size:11.5px;letter-spacing:.06em}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid #b8c1cd;padding:4px 6px;vertical-align:middle;font-size:11.5px}
+.sheet thead th{background:#eef2f7;font-weight:700;text-align:center;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#33415c}
+.sheet td.c{text-align:center}
+.sheet td.kod{font-weight:700;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:11px}
+.sheet td.nama{text-align:left}
+.sheet td.it{text-align:center;font-weight:700}
+tr.dim td{background:#e6ebf3;font-weight:700;letter-spacing:.04em;font-size:11px;text-transform:uppercase}
+tr.ele td{background:#f5f7fa;font-weight:700;font-size:11px}
+tr.item td{height:29px}
+tr.item.done td.nama{background:#f5faf6}
+.ar{
+  width:24px;height:20px;border-radius:99px;border:1px solid #aab4c2;background:#fff;color:#3b4757;
+  font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;padding:0;line-height:18px;
+  transition:background-color .12s,color .12s,border-color .12s
+}
+.ar:hover{border-color:var(--navy);background:#eef3fb}
+.ar[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ar:disabled{cursor:default}
+.ar[aria-pressed="true"].a5{background:#1e7a3f;border-color:#1e7a3f}
+.ar[aria-pressed="true"].a4{background:#3f6c1f;border-color:#3f6c1f}
+.ar[aria-pressed="true"].a3{background:#9a5b12;border-color:#9a5b12}
+.ar[aria-pressed="true"].a2{background:#9a2c2c;border-color:#9a2c2c}
+.ar[aria-pressed="true"].a1{background:#6d1f1f;border-color:#6d1f1f}
+.catatan{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.catatan b{font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding-top:5px}
+.catatan textarea{flex:1;min-height:58px;font-size:12px}
+.catatan .cnt{font-size:11px;color:var(--muted);white-space:nowrap;padding-top:5px;font-variant-numeric:tabular-nums}
+.sum{margin-top:16px;border:1px solid #b8c1cd}
+.sum h4{margin:0;background:#eef2f7;border-bottom:1px solid #b8c1cd;padding:5px 8px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#33415c}
+.sum .rows{display:grid;grid-template-columns:1fr auto}
+.sum .rows>div{padding:5px 8px;border-bottom:1px solid var(--line-2);font-size:11.5px}
+.sum .rows>div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sum .rows>div.tot{background:#f6f8fb;font-weight:700;border-top:2px solid #b8c1cd}
+.sum .note{padding:6px 8px;font-size:10.5px}
+
+/* ---------- bar bawah ---------- */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navy);color:#fff}
+.sticky .inner{max-width:1200px;margin:0 auto;padding:8px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sticky .k{display:block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:#a9bad4}
+.sticky .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.sticky .sep{width:1px;height:26px;background:rgba(255,255,255,.22)}
+.sticky .dim{font-size:11.5px;color:#c3d0e4}
+.sticky .dim b{color:#fff;font-variant-numeric:tabular-nums}
+.sticky .pill{margin-left:auto;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.sticky .pill::before{background:#fff}
+.sticky .pill.green{background:rgba(30,122,63,.55);color:#fff}
+
+/* ---------- modal & maklum balas ---------- */
+.modal{position:fixed;inset:0;background:rgba(11,43,91,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.modalbox{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:4px;padding:20px 22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.modalbox h2{font-size:15px;color:var(--navy)}
+.modalbox ol{margin:0 0 0 18px;padding:0}
+.toast{
+  position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:80;
+  background:var(--ink);color:#fff;padding:9px 16px;border-radius:3px;font-size:12.5px;
+  box-shadow:0 6px 20px rgba(11,43,91,.25);opacity:0;pointer-events:none;transition:opacity .15s
+}
+.toast.on{opacity:1}
+
+/* ---------- footer ---------- */
+.sitefoot{border-top:1px solid var(--line);background:var(--paper);margin-top:8px}
+.sitefoot .wrap{display:flex;gap:16px;justify-content:space-between;padding:12px 24px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.sitefoot .ver{white-space:nowrap}
+
+/* ---------- responsif ---------- */
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  .mastmeta{margin-left:0;border-left:0;width:100%}
+  .mastmeta>div:first-child{padding-left:0}
+  .masthead .wrap{gap:12px}
+  .masthead h1{font-size:18px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis>div:nth-child(3){border-left:0}
+  .kpis>div:nth-child(n+3){border-top:1px solid var(--line-2)}
+  main{padding:16px}
+  .sheet{padding:16px 12px}
+  .mastmeta>div:nth-child(3){display:none}
+  .sheet th,.sheet td{font-size:10.5px}
+  .ar{width:22px;height:19px;line-height:17px;font-size:10px}
+  .sticky .dim{display:none}
+}
+@media (max-width:1080px){
+  table.senarai .col-agensi{display:none}
+}
+
+/* ---------- cetak ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  .govstrip,.masthead,.toolbar,.banner,.borangbar,.sticky,.sitefoot,.noprint,.modal,.toast{display:none!important}
+  main{padding:0;max-width:none}
+  #vSenarai{display:none!important}
+  .sheet{width:100%;max-width:none;margin:0;border:0;padding:0}
+  .sheet table{font-size:9.5px}
+  tr.item td{height:22px}
+  .ar{width:20px;height:17px;line-height:15px;font-size:9px;border:1px solid #666}
+  .ar[aria-pressed="true"]{background:#111!important;color:#fff!important;border-color:#111!important}
+}
+
+</style>
 </head>
 <body>
 
-<header class="bar">
-  <div class="brand">
-    <b>PBPPP · Senarai PYD</b>
-    <span class="sub" id="who">PP1 · HANIFF FAIZAL BIN CHE ANI · DG12 · KMA4002</span>
+<div class="govstrip">
+  <div class="wrap">
+    <span>Kementerian Pendidikan Malaysia</span><span class="sep"></span>
+    <span>Institut Pendidikan Guru Kampus Darul Aman</span>
+    <span class="sp"></span>
+    <span class="mono">KMA4002</span>
   </div>
-  <div class="ctrls">
-    <label>Sesi
-      <select id="sesi">
-        <option value="PERTAMA">Penilaian Pertama</option>
-        <option value="AKHIR">Penilaian Akhir</option>
-      </select>
-    </label>
-    <label>Tahun <input id="tahun" type="number" min="2020" max="2100" value="2026" style="width:76px"></label>
-    <button id="btnMuat" class="ghost">Muat semula</button>
-    <button id="btnTetapan" class="ghost">Tetapan</button>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="crest" aria-hidden="true"><span>KPM</span></div>
+    <div class="titles">
+      <div class="kicker">Penilaian Bersepadu Pegawai Perkhidmatan Pendidikan</div>
+      <h1>Senarai Pegawai Yang Dinilai</h1>
+      <div class="sub">Pegawai Penilai 1 — <span id="who">HANIFF FAIZAL BIN CHE ANI · DG12</span></div>
+    </div>
+    <dl class="mastmeta">
+      <div><dt>Penilaian</dt><dd id="metaSesi">Pertama</dd></div>
+      <div><dt>Tahun</dt><dd id="metaTahun">2026</dd></div>
+      <div><dt>Status borang</dt><dd id="metaStatus">Belum mula</dd></div>
+    </dl>
   </div>
 </header>
+
+<nav class="toolbar">
+  <div class="wrap">
+    <div class="crumbs"><a href="#" id="crumbUtama">Utama</a><i>/</i>PBPPP<i>/</i><b id="crumbSemasa">Senarai PYD</b></div>
+    <div class="ctrls">
+      <label>Sesi
+        <select id="sesi">
+          <option value="PERTAMA">Pertama</option>
+          <option value="AKHIR">Akhir</option>
+        </select>
+      </label>
+      <label>Tahun <input id="tahun" type="number" min="2020" max="2100" value="2026"></label>
+      <button class="btn" id="btnMuat">Muat semula</button>
+      <button class="btn ghost" id="btnTetapan">Tetapan</button>
+    </div>
+  </div>
+</nav>
 
 <div id="banner" class="banner" hidden></div>
 
@@ -33,10 +339,10 @@
   <section id="vSenarai">
     <div class="kpis" id="kpis"></div>
 
-    <div class="card">
-      <div class="cardhead">
-        <h2>SENARAI PP1 BAWAH SELIAAN</h2>
-        <span class="tag" id="tagSesi">PENILAIAN PERTAMA 2026</span>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Senarai PP1 bawah seliaan</h2>
+        <span class="tag" id="tagSesi">Penilaian Pertama 2026</span>
       </div>
       <div class="scroll">
         <table class="senarai">
@@ -58,10 +364,12 @@
           <tbody id="tbodySenarai"></tbody>
         </table>
       </div>
-      <p class="note">Status: <span class="pill grey">Masih Belum Hantar</span> belum ada penilaian ·
+      <div class="note" style="padding:10px 16px;border-top:1px solid var(--line-2)">
+        Status: <span class="pill grey">Masih Belum Hantar</span> belum ada penilaian ·
         <span class="pill amber">Draf</span> disimpan tetapi belum dihantar ·
-        <span class="pill green">Sudah Hantar</span> muktamad, tidak boleh diubah.</p>
-    </div>
+        <span class="pill green">Sudah Hantar</span> muktamad, tidak boleh diubah.
+      </div>
+    </section>
 
     <details class="card" id="cardTambah">
       <summary><b>+ Tambah pensyarah lain</b></summary>
@@ -179,7 +487,7 @@
       </div>
     </div>
 
-    <div class="sticky noprint">
+    <div class="sticky noprint"><div class="inner">
       <div><span class="k">Kompetensi</span><span class="v" id="vKom">0.00</span></div>
       <div class="sep"></div>
       <div><span class="k">Keberhasilan</span><span class="v" id="vKeb">—</span></div>
@@ -187,7 +495,7 @@
       <div><span class="k">Jumlah PBPPP</span><span class="v" id="vTot">—</span></div>
       <div class="dim" id="vDim"></div>
       <span class="pill" id="vPill">0 / 27</span>
-    </div>
+    </div></div>
   </section>
 </main>
 
@@ -221,8 +529,475 @@
   </div>
 </div>
 
+<footer class="sitefoot noprint">
+  <div class="wrap">
+    <div>Alat dalaman untuk penyediaan dan semakan markah PBPPP. Bukan sistem rasmi ePrestasi; markah rasmi tetap direkod dalam ePrestasi.</div>
+    <div class="ver mono">PBPPP · Senarai PYD · v2.0.0</div>
+  </div>
+</footer>
+
 <div class="toast" id="toast"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script>
+/* Tetapan lalai.
+   URL Web App sudah diisi; token diisi melalui butang "Tetapan" dalam app
+   (disimpan dalam pelayar sahaja, tidak dimasukkan ke repo). */
+window.PBPPP_CONFIG = {
+  url: 'https://script.google.com/macros/s/AKfycbxBsMA4qzPXWTVaBP9KgMqn-Xb1AVOvkJdwGYRUFZhG4R1Rak1SVPZrfol59yEBdO4Q/exec',
+  token: ''
+};
+
+"use strict";
+window.addEventListener('error', ev => {
+  try { toast('Ralat: ' + (ev.message || 'tidak diketahui')); } catch (e) { }
+});
+
+/* ---------- konfigurasi ---------- */
+const CFG_KEY = 'pbpp_seliaan_cfg_v1';
+const DRAF_KEY = 'pbpp_seliaan_draf_v1';
+const LALAI = {
+  url: '', token: '',
+  ppNama: 'HANIFF FAIZAL BIN CHE ANI', ppKP: '790704025409',
+  ppJawatan: 'PENYARAH/JURULATIH KO-KURIKULUM', ppGred: 'DG12',
+  tempat: 'INSTITUT PENDIDIKAN GURU MALAYSIA KAMPUS DARUL AMAN (KMA4002)',
+  tahun: 2026, sesi: 'PERTAMA'
+};
+const cfg = Object.assign({}, LALAI, window.PBPPP_CONFIG || {}, bacaLS(CFG_KEY));
+function bacaLS(k) { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
+function simpanCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) { } }
+function bacaDraf() { return bacaLS(DRAF_KEY); }
+function tulisDraf(d) { try { localStorage.setItem(DRAF_KEY, JSON.stringify(d)); } catch (e) { } }
+
+/* ---------- data item (26) ---------- */
+const ITEMS = [
+  {dim:'D1',ele:'E1',kod:'A1.1',it:1,nama:'AMALAN PROFESIONAL',w:3},
+  {dim:'D1',ele:'E1',kod:'A1.2',it:2,nama:'HUBUNGAN DENGAN PELANGGAN',w:3},
+  {dim:'D1',ele:'E2',kod:'A2.1',it:3,nama:'MENGUTAMAKAN PENCAPAIAN',w:0.8},
+  {dim:'D1',ele:'E2',kod:'A2.2',it:4,nama:'KEPANTASAN BERTINDAK',w:0.8},
+  {dim:'D1',ele:'E2',kod:'A2.3',it:5,nama:'KEMATANGAN EMOSI DAN KEYAKINAN DIRI',w:0.8},
+  {dim:'D1',ele:'E2',kod:'A2.4',it:6,nama:'BUDAYA KERJA SEPASUKAN',w:0.8},
+  {dim:'D1',ele:'E2',kod:'A2.5',it:7,nama:'BERFOKUSKAN PELANGGAN',w:0.8},
+  {dim:'D1',ele:'E3',kod:'A3.1',it:8,nama:'KEPIMPINAN BERWAWASAN DAN MEMBUAT KEPUTUSAN',w:1},
+  {dim:'D1',ele:'E3',kod:'A3.2',it:9,nama:'PENYESUAIAN PERUBAHAN',w:1},
+  {dim:'D1',ele:'E3',kod:'A3.3',it:10,nama:'KEINGINAN MENIMBA PENGETAHUAN',w:1},
+  {dim:'D1',ele:'E3',kod:'A3.4',it:11,nama:'PEMIKIRAN KREATIF DAN INOVATIF',w:1},
+  {dim:'D1',ele:'E4',kod:'A4.1',it:12,nama:'DASAR-DASAR KERAJAAN',w:1.5},
+  {dim:'D1',ele:'E4',kod:'A4.2',it:13,nama:'PERATURAN DAN PEKELILING',w:1.5},
+  {dim:'D1',ele:'E4',kod:'A4.3',it:14,nama:'PENGUASAAN BIDANG TUGAS',w:1.5},
+  {dim:'D1',ele:'E4',kod:'A4.4',it:15,nama:'TEKNOLOGI MAKLUMAT DAN KOMUNIKASI (TMK)',w:1.5},
+  {dim:'D1',ele:'E5',kod:'A5.1',it:16,nama:'KESEDIAAN MENJALANKAN ARAHAN / TUGAS-TUGAS LAIN',w:5},
+  {dim:'D1',ele:'E5',kod:'A5.2',it:17,nama:'KEUPAYAAN MELAKSANAKAN BIMBINGAN DAN PEMENTORAN',w:5},
+  {dim:'D2',ele:'E1',kod:'A1.1',it:18,nama:'JALINAN DAN JARINGAN (NETWORKING AND LINKAGES)',w:5},
+  {dim:'D2',ele:'E2',kod:'A2.1',it:19,nama:'SUMBANGAN PROFESIONAL DAN / ATAU SOSIAL',w:5},
+  {dim:'D3',ele:'E13',kod:'A13.1',it:20,nama:'PENGETAHUAN',w:20/3},
+  {dim:'D3',ele:'E13',kod:'A13.2',it:21,nama:'PERANCANGAN',w:20/3},
+  {dim:'D3',ele:'E13',kod:'A13.3',it:22,nama:'PENGETAHUAN PENTAKSIRAN',w:20/3},
+  {dim:'D3',ele:'E14',kod:'A14.1',it:23,nama:'PENYAMPAIAN',w:10},
+  {dim:'D3',ele:'E14',kod:'A14.2',it:24,nama:'PENGGUNAAN SUMBER PENDIDIKAN',w:10},
+  {dim:'D3',ele:'E14',kod:'A14.3',it:25,nama:'KEMAHIRAN KOMUNIKASI',w:10},
+  {dim:'D3',ele:'E15',kod:'A15.1',it:26,nama:'PENILAIAN PRESTASI PELAJAR / PESERTA',w:10}
+];
+const DIM_NAMA = {D1:'PROFESIONALISME', D2:'PENGLIBATAN', D3:'KEMAHIRAN'};
+const ELE_NAMA = {
+  D1E1:'NILAI PROFESIONAL', D1E2:'SAHSIAH', D1E3:'POTENSI', D1E4:'KEILMUAN DAN PENGETAHUAN',
+  D1E5:'KESEDIAAN DAN KEWIBAWAAN', D2E1:'HUBUNGAN LUAR', D2E2:'SUMBANGAN',
+  D3E13:'PERANCANGAN', D3E14:'PELAKSANAAN', D3E15:'PENTAKSIRAN'
+};
+
+/* ---------- keadaan ---------- */
+let senarai = [];
+let semasa = null;          /* baris PYD yang dibuka */
+let aras = {}, kb = null, catatan = '', readOnly = false;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2 = n => (Math.round(Number(n) * 100) / 100).toFixed(2);
+const fmt = v => (v === '' || v == null || isNaN(Number(v))) ? '—' : f2(v);
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+
+/* ---------- API ---------- */
+function apiUrl() { if (!cfg.url) throw new Error('URL Web App belum ditetapkan (butang Tetapan).'); return cfg.url.trim(); }
+async function apiGet(qs) {
+  const r = await fetch(apiUrl() + '?' + qs + '&token=' + encodeURIComponent(cfg.token || ''));
+  const teks = await r.text();
+  let j; try { j = JSON.parse(teks); } catch (e) { throw new Error('Respons bukan JSON: ' + teks.slice(0, 120)); }
+  if (!j.ok) throw new Error(j.mesej || 'Ralat pelayan');
+  return j;
+}
+async function apiPost(obj) {
+  const r = await fetch(apiUrl(), {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ token: cfg.token }, obj))
+  });
+  const teks = await r.text();
+  let j; try { j = JSON.parse(teks); } catch (e) { throw new Error('Respons bukan JSON: ' + teks.slice(0, 120)); }
+  if (!j.ok) throw new Error(j.mesej || 'Ralat pelayan');
+  return j;
+}
+
+/* ---------- banner + tetapan ---------- */
+let ralatSambungan = '';
+function paparBanner() {
+  const b = $('#banner');
+  if (ralatSambungan) {
+    b.hidden = false;
+    const tajuk = /^Token/.test(ralatSambungan) ? 'Akses belum lengkap:' : 'Sambungan gagal:';
+    b.innerHTML = '<b>' + tajuk + '</b> ' + esc(ralatSambungan) +
+      ' — buka <a href="#" id="lnkTetapan">Tetapan</a>.';
+    const l2 = $('#lnkTetapan'); if (l2) l2.onclick = e => { e.preventDefault(); bukaTetapan(); };
+    return;
+  }
+  if (!cfg.url) {
+    b.hidden = false;
+    b.innerHTML = '<b>Belum disambung ke Google Sheet.</b> Senarai di bawah ialah contoh 6 PYD tuan. ' +
+      'Tekan <a href="#" id="lnkTetapan">Tetapan</a> dan tampal URL Web App + token untuk mula menyimpan markah.';
+    const l = $('#lnkTetapan'); if (l) l.onclick = e => { e.preventDefault(); bukaTetapan(); };
+  } else { b.hidden = true; b.innerHTML = ''; }
+}
+function bukaTetapan() {
+  $('#cfgUrl').value = cfg.url || '';
+  $('#cfgToken').value = cfg.token || '';
+  $('#cfgPP').value = cfg.ppNama || '';
+  $('#cfgPPKP').value = cfg.ppKP || '';
+  $('#cfgPPJawatan').value = cfg.ppJawatan || '';
+  $('#cfgPPGred').value = cfg.ppGred || '';
+  $('#cfgTempat').value = cfg.tempat || '';
+  $('#cfgStat').textContent = '';
+  $('#modalTetapan').hidden = false;
+}
+async function ujiSambungan(tunjuk) {
+  const st = $('#cfgStat');
+  try {
+    const j = await fetch(cfg.url.trim() + '?action=ping').then(r => r.json());
+    if (!j.ok) throw new Error(j.mesej || 'Gagal');
+    if (st) st.innerHTML = '<span class="pill green">Sambungan berjaya</span> versi ' + esc(j.versi || '?') + ' · sheet: ' + esc(j.sheet || '?');
+    return true;
+  } catch (e) {
+    if (st) st.innerHTML = '<span class="pill bad">Gagal</span> ' + esc(e.message);
+    return false;
+  }
+}
+
+/* ---------- senarai ---------- */
+function pillStatus(st) {
+  if (st === 'HANTAR') return '<span class="pill green">Sudah Hantar</span>';
+  if (st === 'DRAF') return '<span class="pill amber">Draf</span>';
+  return '<span class="pill grey">Masih Belum Hantar</span>';
+}
+function paparSenarai() {
+  const tb = $('#tbodySenarai');
+  if (!senarai.length) {
+    tb.innerHTML = '<tr><td colspan="11" class="note" style="padding:14px">Tiada PYD. Sambung ke Sheet atau tambah pensyarah.</td></tr>';
+  } else {
+    tb.innerHTML = senarai.map((r, i) => {
+      const hantar = r.status === 'HANTAR';
+      return '<tr class="' + (hantar ? 'hantar' : (r.status === 'BELUM' ? 'belum' : '')) + '">' +
+        '<td class="num">' + (i + 1) + '</td>' +
+        '<td class="mono">' + esc(r.noKP) + '</td>' +
+        '<td>' + pillStatus(r.status) + '</td>' +
+        '<td><b>' + esc(r.nama) + '</b></td>' +
+        '<td>' + esc(r.jawatan) + '</td>' +
+        '<td>' + esc(r.gred) + '</td>' +
+        '<td class="col-agensi">' + esc(r.kodAgensi) + '</td>' +
+        '<td class="num">' + fmt(r.markahKompetensi) + '</td>' +
+        '<td class="num">' + fmt(r.markahKeberhasilan) + '</td>' +
+        '<td class="num"><b>' + fmt(r.jumlah) + '</b></td>' +
+        '<td><button class="sm" data-nokp="' + esc(r.noKP) + '">' + (hantar ? 'Lihat' : 'Buka borang') + '</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+  const sudah = senarai.filter(r => r.status === 'HANTAR').length;
+  const draf = senarai.filter(r => r.status === 'DRAF').length;
+  const belum = senarai.length - sudah - draf;
+  $('#kpis').innerHTML =
+    '<div><span>PYD bawah seliaan</span><b>' + senarai.length + '</b></div>' +
+    '<div><span>Sudah hantar</span><b style="color:#15803d">' + sudah + '</b></div>' +
+    '<div><span>Draf</span><b style="color:#b45309">' + draf + '</b></div>' +
+    '<div><span>Belum mula</span><b>' + belum + '</b></div>';
+  $('#tagSesi').textContent = (cfg.sesi === 'AKHIR' ? 'Penilaian Akhir ' : 'Penilaian Pertama ') + cfg.tahun;
+  $('#who').textContent = (cfg.ppNama || '—') + (cfg.ppGred ? ' · ' + cfg.ppGred : '');
+  $('#metaSesi').textContent = cfg.sesi === 'AKHIR' ? 'Akhir tahun' : 'Pertengahan tahun';
+  $('#metaTahun').textContent = cfg.tahun;
+  const ms = $('#metaStatus');
+  ms.textContent = sudah + ' daripada ' + senarai.length + ' dihantar';
+  ms.className = sudah === senarai.length && senarai.length ? 'ok' : '';
+  $('#crumbSemasa').textContent = 'Senarai PYD';
+}
+
+async function muatSenarai() {
+  cfg.tahun = Number($('#tahun').value) || cfg.tahun;
+  cfg.sesi = $('#sesi').value || cfg.sesi;
+  simpanCfg();
+  if (!cfg.url) { senarai = SENARAI_CONTOH.slice(); paparSenarai(); paparBanner(); return; }
+  if (!cfg.token) {
+    ralatSambungan = 'Token belum diisi';
+    senarai = SENARAI_CONTOH.slice();
+    paparSenarai(); paparBanner();
+    return;
+  }
+  try {
+    const j = await apiGet('action=senarai&tahun=' + encodeURIComponent(cfg.tahun) + '&sesi=' + encodeURIComponent(cfg.sesi));
+    senarai = j.rows || [];
+    ralatSambungan = ''; paparSenarai(); paparBanner();
+  } catch (e) {
+    ralatSambungan = e.message;
+    toast('Gagal memuat senarai: ' + e.message);
+    paparBanner();
+    if (!senarai.length) { senarai = SENARAI_CONTOH.slice(); paparSenarai(); }
+  }
+}
+const SENARAI_CONTOH = [
+  {kodAgensi:'KMA4002',noKP:'700720025503',nama:'ABDUL SATAR BIN HAMZAH',jawatan:'PENSYARAH/JURULATIH KO-KURIKULUM',gred:'DG12',status:'BELUM'},
+  {kodAgensi:'KMA4002',noKP:'890510085516',nama:'AMIRAH BINTI SALIM',jawatan:'PENSYARAH AKADEMIK',gred:'DG10',status:'BELUM'},
+  {kodAgensi:'KMA4002',noKP:'690805025485',nama:'KHOLID BIN SALEH',jawatan:'PENSYARAH/JURULATIH KO-KURIKULUM',gred:'DG14',status:'BELUM'},
+  {kodAgensi:'KMA4002',noKP:'690825105749',nama:'MOHD AZMAN BIN BASIRUN',jawatan:'PENSYARAH AKADEMIK',gred:'DG14',status:'BELUM'},
+  {kodAgensi:'KMA4002',noKP:'700628115303',nama:'MUSAIDI BIN MUSTAFFA',jawatan:'PENSYARAH AKADEMIK',gred:'DG14',status:'BELUM'},
+  {kodAgensi:'KMA4002',noKP:'791102145811',nama:'YUSAINY BIN AZIZAN',jawatan:'PENSYARAH AKADEMIK',gred:'DG14',status:'BELUM'}
+];
+
+/* ---------- borang ---------- */
+function binaJadual() {
+  let html = '', dim = null, ele = null;
+  ITEMS.forEach(x => {
+    if (x.dim !== dim) { dim = x.dim; ele = null; html += '<tr class="dim"><td colspan="8">' + x.dim + ' &nbsp;' + DIM_NAMA[x.dim] + '</td></tr>'; }
+    if (ele !== x.ele) { ele = x.ele; html += '<tr class="ele"><td class="kod">' + x.ele + '</td><td colspan="7">' + ELE_NAMA[x.dim + x.ele] + '</td></tr>'; }
+    html += '<tr class="item" data-row="' + x.it + '">' +
+      '<td class="kod">' + x.kod + '</td><td class="nama">' + x.nama + '</td><td class="it">' + x.it + '</td>' +
+      [5,4,3,2,1].map(a => '<td class="c"><button class="ar a' + a + '" data-it="' + x.it + '" data-a="' + a + '" aria-pressed="false">' + a + '</button></td>').join('') +
+      '</tr>';
+  });
+  $('#tbodyKom').innerHTML = html;
+}
+
+function kira() {
+  const dim = {D1:0,D2:0,D3:0}; let isi = 0;
+  ITEMS.forEach(x => { const a = Number(aras[x.it] || 0); if (a) { dim[x.dim] += a / 5 * x.w; isi++; } });
+  const kom = dim.D1 + dim.D2 + dim.D3;
+  const keb = (kb >= 1 && kb <= 5) ? kb / 5 * 100 : null;
+  return {dim, kom, isi, keb, tot: keb === null ? null : kom * 0.9 + keb * 0.1};
+}
+
+function render() {
+  if (!semasa) return;
+  $('#bNama').textContent = semasa.nama;
+  $('#bKP').textContent = semasa.noKP;
+  $('#bJawatan').textContent = semasa.jawatan;
+  $('#bGred').textContent = semasa.gred;
+  $('#pNama').textContent = cfg.ppNama;
+  $('#pKP').textContent = cfg.ppKP;
+  $('#pJawatan').textContent = cfg.ppJawatan;
+  $('#pGred').textContent = cfg.ppGred;
+  $('#bTempat').textContent = cfg.tempat;
+  $('#bTahun').textContent = cfg.tahun;
+  $('#bSesi').textContent = cfg.sesi === 'AKHIR' ? 'PENILAIAN AKHIR' : 'PENILAIAN PERTAMA';
+  $('#catatan').value = catatan;
+  $('#cnt').textContent = (catatan || '').length;
+  const st = readOnly ? 'HANTAR' : (semasa.status === 'DRAF' ? 'DRAF' : 'BELUM');
+  const lbl = st === 'HANTAR' ? 'Sudah Hantar' : st === 'DRAF' ? 'Draf' : 'Masih Belum Hantar';
+  const cls = st === 'HANTAR' ? 'green' : st === 'DRAF' ? 'amber' : 'grey';
+  const el = $('#borangStatus');
+  el.className = 'pill ' + cls;
+  el.textContent = lbl;
+
+  ITEMS.forEach(x => {
+    const v = Number(aras[x.it] || 0);
+    document.querySelectorAll('button.ar[data-it="' + x.it + '"]').forEach(b => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.a) === v));
+      b.disabled = readOnly;
+    });
+    const tr = document.querySelector('tr.item[data-row="' + x.it + '"]');
+    if (tr) tr.classList.toggle('done', !!v);
+  });
+  document.querySelectorAll('button.ar[data-kb]').forEach(b => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.kb) === Number(kb)));
+    b.disabled = readOnly;
+  });
+  $('#catatan').disabled = readOnly;
+  $('#rowKeb').classList.toggle('done', !!kb);
+  $('#btnDraf').disabled = readOnly;
+  $('#btnHantar').disabled = readOnly;
+  $('#btnHantar').style.display = readOnly ? 'none' : '';
+  $('#btnDraf').style.display = readOnly ? 'none' : '';
+
+  const K = kira();
+  $('#vKom').textContent = K.kom.toFixed(2);
+  $('#vKeb').textContent = K.keb === null ? '—' : K.keb.toFixed(2);
+  $('#vTot').textContent = K.tot === null ? '—' : K.tot.toFixed(2);
+  $('#vDim').innerHTML = '<b>' + K.dim.D1.toFixed(2) + '</b>/30 · <b>' + K.dim.D2.toFixed(2) + '</b>/10 · <b>' + K.dim.D3.toFixed(2) + '</b>/60';
+  $('#vPill').textContent = (K.isi + (kb ? 1 : 0)) + ' / 27 dinilai';
+  $('#vPill').className = 'pill ' + (readOnly ? 'green' : 'grey');
+
+  const tk = K.keb === null ? '' : (K.keb >= 76 ? ' · CEMERLANG' : K.keb >= 51 ? ' · BAIK' : K.keb >= 26 ? ' · SEDERHANA' : ' · LEMAH');
+  $('#sumRows').innerHTML =
+    '<div>D1 PROFESIONALISME (30%)</div><div>' + K.dim.D1.toFixed(2) + ' / 30</div>' +
+    '<div>D2 PENGLIBATAN (10%)</div><div>' + K.dim.D2.toFixed(2) + ' / 10</div>' +
+    '<div>D3 KEMAHIRAN (60%)</div><div>' + K.dim.D3.toFixed(2) + ' / 60</div>' +
+    '<div class="tot">MARKAH KOMPETENSI</div><div class="tot">' + K.kom.toFixed(2) + ' / 100</div>' +
+    '<div>MARKAH KEBERHASILAN (aras ' + (kb || '—') + ')</div><div>' + (K.keb === null ? '—' : K.keb.toFixed(2) + ' / 100' + tk) + '</div>' +
+    '<div class="tot">JUMLAH PBPPP (90% + 10%)</div><div class="tot">' + (K.tot === null ? '—' : K.tot.toFixed(2)) + '</div>';
+  $('#sumNote').textContent = 'Markah item = aras ÷ 5 × wajaran item. ' + (K.isi + (kb ? 1 : 0)) +
+    ' daripada 27 item dinilai' + ((K.isi + (kb ? 1 : 0)) < 27 ? '; yang belum dinilai dikira 0' : '') +
+    '. Wajaran elemen ikut Garis Panduan PBPPP. Peringkat rasmi ditentukan oleh ePrestasi.'
+    + (readOnly ? ' Penilaian ini SUDAH DIHANTAR — paparan hanya untuk rujukan.' : '');
+}
+
+async function bukaBorang(noKP) {
+  semasa = senarai.find(r => r.noKP === noKP) || null;
+  if (!semasa) { toast('PYD tidak dijumpai.'); return; }
+  aras = {}; kb = null; catatan = ''; readOnly = false;
+
+  if (cfg.url) {
+    try {
+      const j = await apiGet('action=muat&noKP=' + encodeURIComponent(noKP) + '&tahun=' + cfg.tahun + '&sesi=' + cfg.sesi);
+      if (j.data) {
+        aras = j.data.aras || {};
+        kb = j.data.kb || null;
+        catatan = j.data.catatan || '';
+        readOnly = j.data.status === 'HANTAR';
+      }
+    } catch (e) { toast('Gagal memuat penilaian: ' + e.message); }
+  }
+
+  /* pulih draf tempatan jika sheet masih kosong */
+  const d = bacaDraf()[noKP + '|' + cfg.tahun + '|' + cfg.sesi];
+  if (!readOnly && d && !Object.keys(aras).length && (d.aras && Object.keys(d.aras).length)) {
+    if (confirm('Ada draf tempatan untuk PYD ini. Pulihkan?')) { aras = d.aras || {}; kb = d.kb || null; catatan = d.catatan || ''; }
+  }
+
+  $('#vSenarai').hidden = true;
+  $('#vBorang').hidden = false;
+  $('#crumbSemasa').textContent = semasa.nama;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function kembali() {
+  $('#vBorang').hidden = true;
+  $('#vSenarai').hidden = false;
+  semasa = null;
+  $('#crumbSemasa').textContent = 'Senarai PYD';
+  window.scrollTo(0, 0);
+  muatSenarai();
+}
+
+function simpanDrafTempatan() {
+  if (!semasa || readOnly) return;
+  const d = bacaDraf();
+  d[semasa.noKP + '|' + cfg.tahun + '|' + cfg.sesi] = {aras: aras, kb: kb, catatan: catatan, masa: Date.now()};
+  tulisDraf(d);
+}
+
+async function simpan(status) {
+  if (!semasa) return;
+  if (!cfg.url) { toast('Sambung ke Google Sheet dahulu (Tetapan).'); return; }
+  if (status === 'HANTAR') {
+    const K = kira(), dinilai = K.isi + (kb ? 1 : 0);
+    const amaran = dinilai < 27
+      ? '\n\nPerhatian: hanya ' + dinilai + ' daripada 27 item dinilai. Item yang belum dinilai dikira 0.'
+      : '';
+    if (!confirm('Hantar penilaian ' + semasa.nama + ' (' + (cfg.sesi === 'AKHIR' ? 'Akhir' : 'Pertama') +
+      ' ' + cfg.tahun + ')?' + amaran + '\n\nSelepas dihantar, markah tidak boleh diubah.')) return;
+  }
+  const btn = status === 'HANTAR' ? $('#btnHantar') : $('#btnDraf');
+  const asal = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
+  try {
+    const j = await apiPost({
+      action: 'simpan', tahun: cfg.tahun, sesi: cfg.sesi,
+      pyd: {noKP: semasa.noKP, nama: semasa.nama}, aras: aras, kb: kb,
+      catatan: catatan, status: status
+    });
+    toast(j.mesej || 'Disimpan.');
+    const d = bacaDraf(); delete d[semasa.noKP + '|' + cfg.tahun + '|' + cfg.sesi]; tulisDraf(d);
+    if (status === 'HANTAR') { kembali(); return; }
+    semasa.status = 'DRAF';
+    semasa.markahKompetensi = j.markah.kompetensi;
+    semasa.markahKeberhasilan = j.markah.keberhasilan;
+    semasa.jumlah = j.markah.jumlah;
+    render();
+  } catch (e) {
+    toast('Gagal: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = asal;
+  }
+}
+
+/* ---------- peristiwa ---------- */
+$('#sesi').addEventListener('change', () => { cfg.sesi = $('#sesi').value; muatSenarai(); });
+$('#tahun').addEventListener('change', () => { cfg.tahun = Number($('#tahun').value) || cfg.tahun; muatSenarai(); });
+$('#btnMuat').addEventListener('click', () => muatSenarai());
+$('#crumbUtama').addEventListener('click', e => { e.preventDefault(); if (!$('#vBorang').hidden) kembali(); });
+$('#btnTetapan').addEventListener('click', bukaTetapan);
+$('#cfgTutup').addEventListener('click', () => { $('#modalTetapan').hidden = true; });
+$('#cfgSimpan').addEventListener('click', async () => {
+  cfg.url = $('#cfgUrl').value.trim();
+  cfg.token = $('#cfgToken').value.trim();
+  cfg.ppNama = $('#cfgPP').value.trim();
+  cfg.ppKP = $('#cfgPPKP').value.trim();
+  cfg.ppJawatan = $('#cfgPPJawatan').value.trim();
+  cfg.ppGred = $('#cfgPPGred').value.trim();
+  cfg.tempat = $('#cfgTempat').value.trim();
+  simpanCfg();
+  const ok = await ujiSambungan(true);
+  if (ok) { $('#modalTetapan').hidden = true; muatSenarai(); }
+});
+
+$('#tbodySenarai').addEventListener('click', e => {
+  const b = e.target.closest('button[data-nokp]');
+  if (b) bukaBorang(b.dataset.nokp);
+});
+
+$('#btnTambah').addEventListener('click', async () => {
+  const nama = $('#tNama').value.trim();
+  const noKP = $('#tKP').value.replace(/[^0-9]/g, '');
+  const note = $('#tambahNote');
+  if (!nama || !noKP) { note.textContent = 'Nama dan No. KP diperlukan.'; return; }
+  if (!cfg.url) { note.textContent = 'Sambung ke Google Sheet dahulu (Tetapan).'; return; }
+  try {
+    const j = await apiPost({action: 'tambahPyd', tahun: cfg.tahun, sesi: cfg.sesi,
+      nama: nama, noKP: noKP, jawatan: $('#tJawatan').value.trim(),
+      gred: $('#tGred').value.trim(), kodAgensi: $('#tAgensi').value.trim() || 'KMA4002'});
+    note.innerHTML = '<span class="pill green">' + esc(j.mesej) + '</span>';
+    $('#tNama').value = ''; $('#tKP').value = ''; $('#tGred').value = '';
+    muatSenarai();
+  } catch (e) {
+    note.innerHTML = '<span class="pill bad">' + esc(e.message) + '</span>';
+  }
+});
+
+$('#tbodyKom').addEventListener('click', e => {
+  const b = e.target.closest('button.ar'); if (!b || readOnly) return;
+  const it = Number(b.dataset.it), a = Number(b.dataset.a);
+  aras[it] = (Number(aras[it]) === a) ? null : a;
+  if (!aras[it]) delete aras[it];
+  simpanDrafTempatan(); render();
+});
+document.querySelectorAll('button.ar[data-kb]').forEach(b => {
+  b.addEventListener('click', () => {
+    if (readOnly) return;
+    const a = Number(b.dataset.kb);
+    kb = (Number(kb) === a) ? null : a;
+    simpanDrafTempatan(); render();
+  });
+});
+$('#catatan').addEventListener('input', e => {
+  catatan = e.target.value;
+  $('#cnt').textContent = catatan.length;
+  simpanDrafTempatan();
+});
+$('#btnKembali').addEventListener('click', kembali);
+$('#btnCetak').addEventListener('click', () => window.print());
+$('#btnDraf').addEventListener('click', () => simpan('DRAF'));
+$('#btnHantar').addEventListener('click', () => simpan('HANTAR'));
+
+/* ---------- mula ---------- */
+$('#sesi').value = cfg.sesi;
+$('#tahun').value = cfg.tahun;
+binaJadual();
+paparBanner();
+muatSenarai();
+if (cfg.url) ujiSambungan(false);
+
+</script>
 </body>
 </html>
